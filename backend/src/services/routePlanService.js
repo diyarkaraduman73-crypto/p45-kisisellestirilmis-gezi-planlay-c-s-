@@ -19,7 +19,7 @@ import * as tripRepository from '../repositories/tripRepository.js';
 import { getProfile, scoreForProfile } from './profileService.js';
 import { generatePlan, PACE, toMin } from './planner.js';
 import { ValidationError } from '../utils/errors.js';
-import { requiredString, optionalDate } from '../utils/validate.js';
+import { requiredString, optionalDate, toId } from '../utils/validate.js';
 import { distanceKm } from '../utils/geo.js';
 
 export const MAX_DAYS = 7;
@@ -29,8 +29,9 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 function idList(value, label) {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) throw new ValidationError(`${label} bir dizi olmalı`);
-  const ids = value.map(Number);
-  if (ids.some((n) => !Number.isInteger(n) || n < 1)) throw new ValidationError(`${label} geçersiz kimlik içeriyor`);
+  const ids = value.map((v) => {
+    try { return toId(v); } catch { throw new ValidationError(`${label} geçersiz kimlik içeriyor`); }
+  });
   return [...new Set(ids)];
 }
 

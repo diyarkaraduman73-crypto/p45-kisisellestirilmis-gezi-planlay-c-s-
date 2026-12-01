@@ -4,9 +4,16 @@ export const BUDGETS = ['dusuk', 'orta', 'yuksek'];
 export const PACES = ['sakin', 'normal', 'yogun'];
 export const ROLES = ['gezgin', 'yonetici'];
 
+// PostgreSQL INTEGER (SERIAL) üst sınırı
+export const MAX_INT = 2147483647;
+
+// Hafta 13 düzeltmesi (H5): Number() "0x10" → 16, "1e2" → 100, "1.0" → 1 kabul ediyordu ve
+// 2³¹'den büyük kimlikler veritabanına kadar gidiyordu. Artık yalnızca tam sayı veya rakamlardan oluşan metin.
 export function toId(value, label = 'Kimlik') {
-  const id = Number(value);
-  if (!Number.isInteger(id) || id < 1) throw new ValidationError(`Geçersiz ${label}`);
+  const ok = (typeof value === 'number' && Number.isInteger(value))
+    || (typeof value === 'string' && /^\d{1,10}$/.test(value.trim()));
+  const id = ok ? Number(value) : NaN;
+  if (!Number.isInteger(id) || id < 1 || id > MAX_INT) throw new ValidationError(`Geçersiz ${label}`);
   return id;
 }
 

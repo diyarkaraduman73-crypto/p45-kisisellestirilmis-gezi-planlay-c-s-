@@ -1,5 +1,6 @@
 // Bütçe modülünün girdi doğrulaması (Hafta 11). Saf fonksiyonlar: veritabanı gerekmez, birim testi yazılır.
 import { ValidationError } from '../../utils/errors.js';
+import { toId } from '../../utils/validate.js';
 
 export const MAX_LIMIT = 10_000_000;
 export const MAX_TRAVELERS = 20;
@@ -10,8 +11,9 @@ export function parseKeep(raw) {
   if (raw === undefined || raw === null || raw === '') return [];
   const list = Array.isArray(raw) ? raw : String(raw).split(',');
   if (list.length > MAX_KEEP) throw new ValidationError(`En fazla ${MAX_KEEP} yer korunabilir`);
-  const ids = list.map((x) => Number(String(x).trim()));
-  if (ids.some((n) => !Number.isInteger(n) || n < 1)) throw new ValidationError('keep geçersiz kimlik içeriyor');
+  const ids = list.map((x) => {
+    try { return toId(typeof x === 'number' ? x : String(x)); } catch { throw new ValidationError('keep geçersiz kimlik içeriyor'); }
+  });
   return [...new Set(ids)];
 }
 

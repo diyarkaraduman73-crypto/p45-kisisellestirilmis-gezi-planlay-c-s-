@@ -31,6 +31,13 @@ function num(value, label, min, max, { integer = false, step } = {}) {
   return n;
 }
 
+// Arama metni: en fazla 80 karakter (Hafta 13)
+function searchText(q) {
+  const s = typeof q === 'string' ? q.trim() : '';
+  if (s.length > 80) throw new ValidationError('Arama metni en fazla 80 karakter olabilir');
+  return s || undefined;
+}
+
 const csv = (v) => (v ? String(v).split(',').map((s) => s.trim()).filter(Boolean) : []);
 
 async function interestBySlug(slug) {
@@ -89,7 +96,7 @@ export async function listPois(query = {}, actor = null) {
     city: query.city?.trim() || undefined,
     interests,
     tags: csv(query.tags),
-    search: query.q?.trim() || undefined,
+    search: searchText(query.q),
     priceMax: num(query.priceMax, 'En yüksek fiyat', 0, 3, { integer: true }),
     near: parseNear(query),
     includeInactive: isAdmin(actor) && query.includeInactive === '1', // K7

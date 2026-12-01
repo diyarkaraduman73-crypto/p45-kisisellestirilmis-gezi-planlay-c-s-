@@ -8,6 +8,24 @@ Bu projede [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.MINOR.PATC
 
 Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir. Çalışan sürüm `GET /api/health` yanıtındaki `version` alanında ve arayüzün üst çubuğunda görünür.
 
+## [0.13.0] — 2026-12-01 · Test ve hata ayıklama (Hafta 13)
+
+### Eklendi
+- Birim testleri: kimlik doğrulama (sahte imza, `alg: none`, süre), parola özeti/politikası, rol kontrolü, hız sınırı, hata yakalayıcı; H1–H6 regresyon testleri (toplam 96).
+- Entegrasyon: `sinir-durumlari.test.js` — iki kullanıcıyla IDOR (13 uç), bozuk istekler, sınır değerler (toplam 21).
+- `npm run test:kapsam` (Node 22+), [test raporu](docs/test-raporu.md).
+
+### Düzeltildi
+- **H1** "İstiklal" gibi Türkçe büyük harfle başlayan katalog araması veritabanı modunda sonuç vermiyordu (bellek modunda "Istiklal"). İki tarafta aynı Türkçe duyarlı anahtar kullanılıyor.
+- **H2** Aramada `%` ve `_` joker karakter olarak çalışıyordu (`?q=%` tüm katalog). Kaçışlanıyor; arama ≤ 80 karakter.
+- **H3** Elle rotada `days: [null]` veya `items: "abc"` 500 veriyordu; artık 400. Gün başına ≤ 15 durak.
+- **H4** Durak notu ve gün özeti sınırsızdı; ≤ 300 karakter.
+- **H5** Kimlik olarak `0x10`, `1e2`, `1.0` kabul ediliyordu; 2³¹ üstü değerler veritabanına gidiyordu. Yalnızca rakam, 1 – 2.147.483.647.
+- **H6** 100 KB üstü gövdede İngilizce hata mesajı; artık Türkçe 413.
+
+### Değişti
+- Gün planı doğrulaması `services/trip/dayPlanInput.js`'e taşındı (saf, birim testli).
+
 ## [0.12.0] — 2026-12-01 · Gezi özeti (Hafta 12)
 
 ### Eklendi

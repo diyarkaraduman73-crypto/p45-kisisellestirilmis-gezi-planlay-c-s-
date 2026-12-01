@@ -8,33 +8,13 @@ import { ValidationError, NotFoundError, ForbiddenError } from '../utils/errors.
 import { isAdmin, assertSelfOrAdmin } from './userService.js';
 import { toId, requiredString, optionalString, optionalDate } from '../utils/validate.js';
 import { routing, dayPoints } from './routingService.js';
-
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+import { parseDayPlan } from './trip/dayPlanInput.js';
 
 // days: [{ dayNumber, summary?, items: [{ poiId, startTime?, note? }] }]
+// Yapısal doğrulama saf fonksiyonda (dayPlanInput.js); burada yalnızca veritabanı gerektiren kontrol
 async function parseDays(days, dayCount) {
   if (days === undefined) return undefined;
-  if (!Array.isArray(days)) throw new ValidationError('days bir dizi olmalı');
-  const seen = new Set();
-  const poiIds = new Set();
-
-  const parsed = days.map((d) => {
-    const dayNumber = Number(d.dayNumber);
-    if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > dayCount) {
-      throw new ValidationError(`Gün numarası 1 ile ${dayCount} arasında olmalı`);
-    }
-    if (seen.has(dayNumber)) throw new ValidationError(`${dayNumber}. gün birden fazla kez verilmiş`);
-    seen.add(dayNumber);
-    const items = (d.items || []).map((it) => {
-      const poiId = toId(it.poiId, 'POI kimliği');
-      if (it.startTime && !TIME_RE.test(it.startTime)) throw new ValidationError('Saat SS:DD biçiminde olmalı');
-      if (poiIds.has(poiId)) throw new ValidationError(`POI #${poiId} rotada birden fazla kez var`); // Rota modülü R4
-      poiIds.add(poiId);
-      return { poiId, startTime: it.startTime, note: it.note };
-    });
-    return { dayNumber, summary: d.summary, items };
-  });
-
+  const { days: parsed, poiIds } = parseDayPlan(days, dayCount);
   if (poiIds.size && (await poiRepository.countActive([...poiIds])) !== poiIds.size) {
     throw new ValidationError('Planda var olmayan veya pasif bir POI kullanılmış'); // POI modülü K7
   }

@@ -3,6 +3,7 @@
 import { pool, hasDb, requireDb, withTransaction } from '../config/db.js';
 import { POIS } from '../data/seed.js';
 import { boundingBox, distanceKm, sqlDistanceKm } from '../utils/geo.js';
+import { foldTr, likeEscape, SQL_FOLD_TR } from '../utils/text.js';
 
 const COLUMNS = `
   p.id, p.name, p.description, p.district, p.address, p.lat, p.lng,
@@ -41,7 +42,8 @@ export async function findMany(f = {}) {
                          WHERE t.slug = ANY(${add(tags)}::text[])
                          GROUP BY pt.poi_id HAVING COUNT(DISTINCT t.slug) = ${add(tags.length)})`);
   }
-  if (search) conds.push(`lower(p.name) LIKE ${add(`${search.toLowerCase()}%`)}`);
+  // Türkçe duyarlı ve joker karakterleri kaçışlanmış önek araması (Hafta 13: H1, H2)
+  if (search) conds.push(`${SQL_FOLD_TR('p.name')} LIKE ${add(`${likeEscape(foldTr(search))}%`)} ESCAPE '\\'`);
   if (priceMax !== undefined) conds.push(`p.price_level <= ${add(priceMax)}`);
 
   let distance = '';
@@ -65,13 +67,13 @@ export async function findMany(f = {}) {
 }
 
 function findManyInMemory({ city, interests = [], tags = [], search, priceMax, near }) {
-  const q = search && lower(search);
+  const q = search && foldTr(search);
   let list = POIS.map((p) => ({ ...p, is_active: true }))
     .filter((p) =>
       (!city || lower(p.city) === lower(city)) &&
       (!interests.length || interests.includes(p.interest)) &&
       tags.every((t) => p.tags.includes(t)) &&
-      (!q || lower(p.name).startsWith(q)) &&
+      (!q || foldTr(p.name).startsWith(q)) &&
       (priceMax === undefined || p.price_level <= priceMax));
   if (near) {
     list = list

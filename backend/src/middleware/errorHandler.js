@@ -18,6 +18,8 @@ const PG_ERRORS = {
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, _req, res, _next) {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Geçersiz JSON' });
+  // Hafta 13 düzeltmesi (H6): 100 KB'tan büyük gövde İngilizce "request entity too large" mesajıyla dönüyordu
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'İstek gövdesi çok büyük (en fazla 100 KB)' });
   if (PG_ERRORS[err.code]) {
     const [status, message] = PG_ERRORS[err.code];
     return res.status(status).json({ error: message });

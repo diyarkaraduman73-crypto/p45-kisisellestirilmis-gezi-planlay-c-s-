@@ -1,6 +1,6 @@
 # 🧭 P45 · Kişiselleştirilmiş Gezi Planlayıcı
 
-**Güncel sürüm:** `0.12.0` · Ara sürüm (vize): `v0.8.0` · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/demo-senaryosu.md)
+**Güncel sürüm:** `0.13.0` · Ara sürüm (vize): `v0.8.0` · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/demo-senaryosu.md)
 
 **Öğrenci:** Diyar Karaduman · **Numara:** 251161035
 
@@ -76,10 +76,11 @@ Veritabanı ile çalışmak için Neon'da ücretsiz proje açın, bağlantı adr
 
 | Komut | Ne yapar | Gereken |
 |---|---|---|
-| `npm test` | Birim testleri: planlayıcı, doğrulama, harita, yapay zekâ, bütçe, gezi özeti | Hiçbir şey (veritabanı/sunucu gerekmez) |
-| `npm run test:entegrasyon` | Uçtan uca senaryo: kayıt → profil → plan → kaydet → paylaş → harita → rehber → bütçe → özet/dışa aktarma → sil (gerçek HTTP + SQL) | Başka bir terminalde `npm run dev` ve `DATABASE_URL` |
+| `npm test` | 96 birim testi: planlayıcı, doğrulama, harita, yapay zekâ, bütçe, gezi özeti, güvenlik, hata regresyonları | Hiçbir şey (veritabanı/sunucu gerekmez) |
+| `npm run test:kapsam` | Birim testleri + kapsam (coverage) raporu | Node.js 22+ |
+| `npm run test:entegrasyon` | 21 test. Sınır durumları ve iki kullanıcıyla yetki (IDOR) + uçtan uca senaryo: kayıt → profil → plan → kaydet → paylaş → harita → rehber → bütçe → özet/dışa aktarma → sil (gerçek HTTP + SQL) | Başka bir terminalde `npm run dev` ve `DATABASE_URL` |
 
-Yayındaki sunucuya karşı: `API_URL=https://<servis>.onrender.com npm run test:entegrasyon`
+Yayındaki sunucuya karşı: `API_URL=https://<servis>.onrender.com npm run test:entegrasyon` · Sonuçlar ve hata listesi: [docs/test-raporu.md](docs/test-raporu.md)
 
 ### Veritabanı komutları (backend klasöründe)
 
@@ -160,5 +161,6 @@ Korumalı uçlara `Authorization: Bearer <token>` başlığıyla istek atılır.
 | 10 | Yapay zekâ bileşeni: kişisel plan ve öneri | [rapor](docs/haftalar/hafta-10/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-10/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/yapay-zeka-bileseni.md) |
 | 11 | İleri modül: Bütçe optimizasyonu | [rapor](docs/haftalar/hafta-11/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-11/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/butce-optimizasyonu.md) |
 | 12 | Raporlama/bildirim: Gezi özeti | [rapor](docs/haftalar/hafta-12/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-12/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/gezi-ozeti.md) |
+| 13 | Test ve hata ayıklama | [rapor](docs/haftalar/hafta-13/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-13/yapay-zeka-gunlugu.md) · [test raporu ve hata listesi](docs/test-raporu.md) |
 
 Her haftanın raporu ve yapay zekâ kullanım günlüğü `docs/haftalar/hafta-N/` klasöründedir. Güncel kod `main` dalındadır; her haftanın teslim edilen son hali ayrıca `hafta-N` dalında saklanır. Ara sürüm `v0.8.0` etiketiyle işaretlidir (`git checkout v0.8.0`).
