@@ -113,3 +113,24 @@ sequenceDiagram
 - Bütçe sınırı ve kişi sayısı kişisel bilgi sayılır: yalnızca rota sahibi ve yönetici görür; paylaşım sayfasında ve `/api/trips/shared/:code` yanıtında **yer almaz** (entegrasyon testi 9d).
 - Öneri uygulanırken istemciden plan, fiyat veya tasarruf tutarı **alınmaz**; istemci yalnızca gördüğü önerilerin imzasını gönderir, sunucu aynı girdilerle yeniden hesaplar ve imzalar tutmazsa 409 döner. Böylece kullanıcı bütçe kurallarını atlatan bir plan (ör. pasif POI, pencere dışı saat) kaydedemez.
 
+### Dışa aktarma (Hafta 12)
+
+- İndirme `fetch` + `Authorization` başlığıyla yapılır; token URL'ye konmaz. Yanıtlar `Cache-Control: no-store`.
+- CSV formül enjeksiyonu: `=`, `+`, `-`, `@` ile başlayan hücreler `'` ile etkisizleştirilir. Dosya adı yalnızca `[a-z0-9-]`.
+- Paylaşılan rotanın özeti/dosyalarında sahip, otel konumu, bütçe ve maliyet yok. Dışa aktarma dakikada 20.
+
+### Girdi sağlamlığı (Hafta 13)
+
+- Kimlikler katı doğrulanır (yalnızca rakam, INTEGER aralığı); `LIKE` joker karakterleri kaçışlanır; gün planında her seviyede tür kontrolü; metin alanlarında uzunluk sınırı. Ayrıntı: [test-raporu.md](test-raporu.md).
+- İki kullanıcıyla IDOR testi: 13 uçta başkasının rotasına 403, girişsiz 401.
+
+## 7. Gizli bilgi yönetimi (Hafta 14)
+
+| Önlem | Nasıl |
+|---|---|
+| Depoya girmeden yakala | `npm run check:secrets`: izlenen dosyalarda Groq/OpenAI/ORS/GitHub anahtarı, parolalı veritabanı adresi, özel anahtar ve depoya girmiş `.env` arar (birim testli) |
+| Tarayıcıya gömme | `vite.config.js`: adında KEY/SECRET/TOKEN/PASSWORD geçen `VITE_` değişkeni varsa derleme durur |
+| Yanlış ayarla yayın | Sunucu başlarken `checkEnv`: yayında `JWT_SECRET` (≥ 32) ve `CORS_ORIGIN` zorunlu, biçimler doğrulanır; hata varsa başlamaz. Kontrol değerleri asla yazdırmaz |
+| Yapılandırma kod olarak | `render.yaml`: gizli değerler `sync: false` (panelden), `JWT_SECRET` Render tarafından üretilir |
+| Sızarsa | Anahtar servis panelinden iptal edilip yenilenir (git geçmişinden silmek yetmez); ayrıntı: [dagitim.md](dagitim.md) |
+

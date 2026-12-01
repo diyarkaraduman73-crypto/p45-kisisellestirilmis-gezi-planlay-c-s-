@@ -8,6 +8,22 @@ Bu projede [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.MINOR.PATC
 
 Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir. Çalışan sürüm `GET /api/health` yanıtındaki `version` alanında ve arayüzün üst çubuğunda görünür.
 
+## [0.14.0] — 2026-12-01 · Dokümantasyon, arayüz ve dağıtım hazırlığı (Hafta 14)
+
+### Eklendi
+- Belgeler: [API başvuru belgesi](docs/api.md), [dağıtım ve ortam değişkenleri](docs/dagitim.md), [kullanılabilirlik](docs/kullanilabilirlik.md), [belge dizini](docs/README.md); README baştan düzenlendi.
+- `npm run check:env` (ortam değişkenleri, değer yazdırmadan) ve `npm run check:secrets` (depoda gizli anahtar taraması); sunucu başlarken ortam kontrolü, yayında hatalı ayarla başlamaz.
+- `render.yaml` (Render Blueprint), `.nvmrc` (Node 22); `vite.config.js` adında KEY/SECRET/TOKEN geçen `VITE_` değişkeniyle derlemeyi durdurur.
+- Erişilebilirlik: "İçeriğe geç" bağlantısı, görünür klavye odağı, sayfa başlıkları ve sayfa değişiminde odak, gün sekmelerinde ok tuşları (WAI-ARIA), `aria-current`, hareket azaltma.
+
+### Değişti
+- Kontrast: gri metin 4.54:1 → 5.77:1, rozetlerdeki turuncu metin 4.47:1 → ~6.4:1.
+- Mobil: menü ikinci satırda kaydırmalı, dokunmatik düğmeler ≥ 40 px, özet kartları 2 sütun.
+- Node.js en az 20 (`engines`).
+
+### Düzeltildi
+- Değişiklik günlüğünde 0.9.0 ve 0.8.0 başlıkları eksikti.
+
 ## [0.13.0] — 2026-12-01 · Test ve hata ayıklama (Hafta 13)
 
 ### Eklendi
@@ -61,7 +77,7 @@ Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir. Çalışan sürüm `GET /ap
 ### Değişti
 - Rota planı (gün listesi) güncellenince eski rehber silinir.
 
- — 2026-11-26 · Harita entegrasyonu (Hafta 9)
+## [0.9.0] — 2026-11-26 · Harita entegrasyonu (Hafta 9)
 
 ### Eklendi
 - Duraklar arasında gerçek yürüme yolu: openrouteservice (HeiGIT) Directions API, `ORS_API_KEY` ile.
@@ -73,7 +89,7 @@ Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir. Çalışan sürüm `GET /ap
 ### Değişti
 - Haritada yürüyüş bacakları düz, toplu taşıma bacakları kesikli çizgi; servis yoksa düz çizgi + neden notu.
 
- — 2026-11-26 · Ara sürüm (vize)
+## [0.8.0] — 2026-11-26 · Ara sürüm (vize)
 
 İlk etiketli sürüm. Kullanıcı yönetimi + veritabanı + iki çekirdek modül uçtan uca birlikte çalışıyor.
 

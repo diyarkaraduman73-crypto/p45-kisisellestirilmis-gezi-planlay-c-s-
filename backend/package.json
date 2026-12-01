@@ -1,6 +1,6 @@
 {
   "name": "gezi-planlayici-backend",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "P45 Kişiselleştirilmiş Gezi Planlayıcı - REST API",
   "main": "src/index.js",
   "type": "module",
@@ -12,10 +12,12 @@
     "db:setup": "node scripts/migrate.js && node scripts/seed.js",
     "test": "node --test tests/birim/*.test.js",
     "test:entegrasyon": "node --test tests/entegrasyon/*.test.js",
+    "check:env": "node scripts/check-env.js",
+    "check:secrets": "node scripts/check-secrets.js",
     "test:kapsam": "node --test --experimental-test-coverage --test-coverage-exclude=tests/** tests/birim/*.test.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "cors": "^2.8.5",

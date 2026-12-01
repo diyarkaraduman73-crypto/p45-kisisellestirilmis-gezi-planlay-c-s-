@@ -327,3 +327,33 @@ details summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; }
   .summary-map .map-box { height: 300px; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* ---------- Hafta 14: erişilebilirlik ve kullanılabilirlik ---------- */
+/* Metin kontrastı: açık zeminde WCAG AA (≥ 4.5:1) için gri bir ton koyulaştırıldı */
+:root { --muted: #5b615c; }
+/* Klavye odağı her zaman görünür (fareyle tıklamada halka çıkmaz) */
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 4px; }
+.primary:focus-visible, .chip:focus-visible, .day-tabs button:focus-visible { outline-offset: 3px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+.content-root:focus { outline: none; }
+/* "İçeriğe geç" bağlantısı: yalnızca klavyeyle odaklanınca görünür */
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 2000; background: #1f2421; color: #fff; padding: 10px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+.skip-link:focus { top: 8px; }
+/* Dokunmatik ekranda düğmeler en az ~40 px yüksekliğinde */
+@media (pointer: coarse) {
+  .ghost, .primary, .chip, .day-tabs button, .segmented button { min-height: 40px; }
+}
+/* Hareket hassasiyeti olan kullanıcılar için geçiş/animasyon kapalı */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 800px) {
+  .topbar { padding: 10px 12px; }
+  .nav { order: 3; flex-basis: 100%; overflow-x: auto; }
+  .nav a { white-space: nowrap; }
+  .budget-cats { grid-template-columns: 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}
+/* Turuncu metin açık turuncu zeminde 4.47:1 idi; AA için koyulaştırıldı (≈ 6.4:1) */
+.count, .score, .segmented button.active, .step-type.cikar, .version.warn, .map-note.warn-note { color: #9a3412; }
+@media (max-width: 800px) { .summary-map .map-box { height: 280px; } .summary-table { min-width: 560px; } }

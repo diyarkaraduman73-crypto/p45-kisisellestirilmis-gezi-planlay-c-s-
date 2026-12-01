@@ -1,66 +1,55 @@
 # 🧭 P45 · Kişiselleştirilmiş Gezi Planlayıcı
 
-**Güncel sürüm:** `0.13.0` · Ara sürüm (vize): `v0.8.0` · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/demo-senaryosu.md)
+**Güncel sürüm:** `0.14.0` · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/demo-senaryosu.md) · [Belgeler](docs/README.md)
 
 **Öğrenci:** Diyar Karaduman · **Numara:** 251161035
 
-İlgi alanına, süresine ve konumuna göre **gün gün kişiselleştirilmiş gezi rotası** üreten web uygulaması.
+İlgi alanına, süresine, bütçesine ve konumuna göre **gün gün kişiselleştirilmiş gezi rotası** üreten web uygulaması.
 
 | | |
 |---|---|
 | **Problem** | Gezginler ilgi alanlarına uygun, zaman ve konuma göre optimize rota oluşturmakta zorlanıyor. |
 | **Hedef kullanıcı** | Yerli ve yabancı gezginler |
-| **Temel modüller** | İlgi/tercih profili · POI kataloğu · Rota üretimi · Harita/gün planı · Kaydet/paylaş · Öneri · Bütçe optimizasyonu · Gezi özeti ve dışa aktarma |
-| **Yapay zekâ** | Tercih ve süreye göre gün gün gezi planı ve yerel öneriler — [nasıl çalışır](docs/moduller/yapay-zeka-bileseni.md) |
+| **Yapay zekâ** | Planı kişiye göre anlatan rehber ve katalogdan yerel öneriler; çıktı doğrulanır, yoksa şablon — [nasıl çalışır](docs/moduller/yapay-zeka-bileseni.md) |
+
+## Ne yapabilirsiniz?
+
+| Özellik | Açıklama | Belge |
+|---|---|---|
+| Keşfet | Haritada POI kataloğu; ilgi alanı, etiket, fiyat, yakınlık filtreleri; Türkçe duyarlı arama | [POI ve ilgi profili](docs/moduller/poi-katalogu-ilgi-profili.md) |
+| İlgi profili | İlgi düzeyi (1–5), bütçe tercihi, tempo; öneriler gerekçeli puanla | aynı |
+| Rota üret | Gün sayısı, saat penceresi, tempo, başlangıç noktası, "mutlaka/istemiyorum" → saatli gün gün plan | [Rota ve gün planı](docs/moduller/rota-gun-plani.md) |
+| Harita | Duraklar arası gerçek yürüme yolu (openrouteservice); yoksa düz çizgi + neden | [Harita](docs/moduller/harita-entegrasyonu.md) |
+| Kişisel rehber | Yapay zekâ ile her günün anlatımı, ipuçları ve öneriler | [Yapay zekâ](docs/moduller/yapay-zeka-bileseni.md) |
+| Bütçe | Tahmini maliyet, bütçe sınırı ve kişi sayısı; aşımda "değiştir/çıkar" önerileri | [Bütçe optimizasyonu](docs/moduller/butce-optimizasyonu.md) |
+| Gezi özeti | Metrikler, tüm günler tek haritada, dağılımlar; Excel, takvim (.ics, hatırlatmalı), JSON, PDF | [Gezi özeti](docs/moduller/gezi-ozeti.md) |
+| Paylaş | Bağlantıyla salt okunur rota ve özet (ad, otel konumu, bütçe gizli) | [Güvenlik notu](docs/guvenlik-notu.md) |
+| Yönetim | Kullanıcı/rol, POI ve etiket yönetimi, yapay zekâ günlüğü | — |
 
 ## Teknolojiler
 
 | Katman | Teknoloji | Ücretsiz yayın |
 |---|---|---|
 | Frontend | React 18 + Vite, Leaflet + OpenStreetMap | Vercel |
-| Backend | Node.js + Express (REST API) | Render |
-| Veritabanı | PostgreSQL | Neon |
-| Harita yolu | openrouteservice (HeiGIT) Directions API | Ücretsiz anahtar (2000/gün) |
-| Yapay zekâ | Groq LLM API (`openai/gpt-oss-20b`): kişisel gezi rehberi ve öneriler | Groq ücretsiz anahtar |
+| Backend | Node.js 22 + Express (REST API, katmanlı mimari) | Render ([`render.yaml`](render.yaml)) |
+| Veritabanı | PostgreSQL (8 migration) | Neon |
+| Harita yolu | openrouteservice (HeiGIT) Directions API | Ücretsiz anahtar |
+| Yapay zekâ | Groq LLM API (`openai/gpt-oss-20b`) | Ücretsiz anahtar |
 
-## Klasör yapısı
+## Hızlı başlangıç (yerelde)
 
-```
-├── frontend/                 React arayüzü (Vercel'de yayınlanır)
-│   └── src/
-│       ├── pages/            Sayfalar (Keşfet, Planla, Rota, Gezi özeti, Paylaşım, Giriş, Kayıt, Profilim, Rotalarım, Yönetim)
-│       ├── auth/             Oturum durumu (AuthContext)
-│       ├── components/       Tekrar kullanılabilir bileşenler (form, harita)
-│       └── services/         Backend API istemcisi
-├── backend/                  REST API (Render'da yayınlanır)
-│   ├── db/migrations/        Sıralı şema değişiklikleri (001_, 002_, ...)
-│   ├── db/schema.sql         Güncel şemanın tam dökümü (otomatik üretilir)
-│   ├── db/ornek-sorgular.sql Demo sorguları (JOIN, EXPLAIN, transaction)
-│   ├── scripts/              migrate.js, seed.js (sentetik veri)
-│   ├── tests/                birim/ (npm test) ve entegrasyon/ (npm run test:entegrasyon)
-│   └── src/
-│       ├── routes/           SUNUM: URL eşlemeleri
-│       ├── controllers/      SUNUM: istek/yanıt
-│       ├── services/         İŞ: kurallar, doğrulama
-│       ├── repositories/     VERİ: SQL erişimi
-│       ├── middleware/       Kimlik doğrulama, rol kontrolü, güvenlik başlıkları, hata yönetimi
-│       ├── utils/            Doğrulama, şifre özetleme, hata sınıfları
-│       ├── config/           Veritabanı bağlantısı
-│       └── data/seed.js      Başlangıç verisi
-└── docs/                     Mimari, ER diyagramı, güvenlik notu, modül açıklamaları, haftalık raporlar
-```
-
-Ayrıntılar: [Mimari şema](docs/mimari.md) · [ER diyagramı ve veri modeli](docs/veri-modeli.md) · [Güvenlik notu](docs/guvenlik-notu.md)
-
-## Yerelde çalıştırma
-
-Gereksinim: Node.js 18 veya üzeri.
+**Gereksinim:** Node.js 20+ (önerilen 22, bkz. `.nvmrc`), bir PostgreSQL veritabanı (ücretsiz Neon yeterli). Veritabanı olmadan da açılır: katalog örnek veriyle çalışır, rota kaydedilemez.
 
 ```bash
+git clone https://github.com/diyarkaraduman73-crypto/p45-kisisellestirilmis-gezi-planlay-c-s-.git
+cd p45-kisisellestirilmis-gezi-planlay-c-s-
+
 # 1) Backend
 cd backend
-cp .env.example .env        # DATABASE_URL ve JWT_SECRET'ı doldurun
+cp .env.example .env        # DATABASE_URL ve JWT_SECRET'ı doldurun (ayrıntı: docs/dagitim.md)
 npm install
+npm run check:env           # ayarlar doğru mu? (değerleri yazdırmaz)
+npm run db:setup            # migration'lar + sentetik örnek veri
 npm run dev                 # http://localhost:4000/api/health
 
 # 2) Frontend (yeni terminal)
@@ -70,82 +59,66 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
-Veritabanı ile çalışmak için Neon'da ücretsiz proje açın, bağlantı adresini `backend/.env` içindeki `DATABASE_URL`'e yazın ve `npm run db:setup` çalıştırın (migration'lar + sentetik örnek veri).
+**Demo hesaplar** (`npm run db:setup` sonrası, hepsi sentetik, parola `Deneme1234!`): yönetici `yonetici@example.com` · gezgin `kullanici01@example.com` … `kullanici12@example.com`
 
-### Testler (backend klasöründe)
-
-| Komut | Ne yapar | Gereken |
-|---|---|---|
-| `npm test` | 96 birim testi: planlayıcı, doğrulama, harita, yapay zekâ, bütçe, gezi özeti, güvenlik, hata regresyonları | Hiçbir şey (veritabanı/sunucu gerekmez) |
-| `npm run test:kapsam` | Birim testleri + kapsam (coverage) raporu | Node.js 22+ |
-| `npm run test:entegrasyon` | 21 test. Sınır durumları ve iki kullanıcıyla yetki (IDOR) + uçtan uca senaryo: kayıt → profil → plan → kaydet → paylaş → harita → rehber → bütçe → özet/dışa aktarma → sil (gerçek HTTP + SQL) | Başka bir terminalde `npm run dev` ve `DATABASE_URL` |
-
-Yayındaki sunucuya karşı: `API_URL=https://<servis>.onrender.com npm run test:entegrasyon` · Sonuçlar ve hata listesi: [docs/test-raporu.md](docs/test-raporu.md)
-
-### Veritabanı komutları (backend klasöründe)
+## Komutlar (backend klasöründe)
 
 | Komut | Ne yapar |
 |---|---|
-| `npm run db:migrate` | Henüz uygulanmamış migration'ları sırayla uygular |
-| `npm run db:seed` | Sentetik örnek veriyi yükler (`-- --reset` ile önce tabloları boşaltır) |
-| `npm run db:setup` | İkisini birlikte çalıştırır |
+| `npm run dev` / `npm start` | Geliştirme (dosya değişince yeniden başlar) / yayın |
+| `npm run db:migrate` · `db:seed` · `db:setup` | Migration'ları uygular · sentetik veri (`-- --reset` ile sıfırlar) · ikisi birden |
+| `npm test` | 104 birim testi (veritabanı gerekmez, ~1 sn) |
+| `npm run test:kapsam` | Birim testleri + kapsam raporu (Node 22+) |
+| `npm run test:entegrasyon` | 21 uçtan uca + sınır durumu testi (çalışan API ve veritabanı gerekir; `API_URL=...` ile yayına karşı) |
+| `npm run check:env` | Ortam değişkenlerini kontrol eder |
+| `npm run check:secrets` | Depoda gizli anahtar arar |
 
-## Demo hesaplar
+Test sonuçları ve hata listesi: [docs/test-raporu.md](docs/test-raporu.md)
 
-`npm run db:seed` sonrası (hepsi sentetik, parola: `Deneme1234!`):
+## Yayınlama
 
-| Rol | E-posta |
+Neon (veritabanı) → Render (API, `render.yaml` ile tek tıkla) → Vercel (arayüz). Adım adım kurulum, ortam değişkenleri tablosu, yayın kontrol listesi, sorun giderme ve geri alma: **[docs/dagitim.md](docs/dagitim.md)**
+
+> API anahtarları yalnızca Render'da ve yerel `backend/.env`'de; depoya ve tarayıcıya (`VITE_*`) asla konmaz. `npm run check:secrets` ve `vite.config.js` bunu denetler.
+
+## Klasör yapısı
+
+```
+├── render.yaml               Render yapılandırması (backend)
+├── frontend/                 React arayüzü (Vercel)
+│   ├── vite.config.js        Derleme + VITE_ gizli anahtar denetimi
+│   └── src/
+│       ├── pages/            Keşfet, Planla, Rota, Gezi özeti, Paylaşım, Giriş, Kayıt, Profilim, Rotalarım, Yönetim
+│       ├── components/       Harita, zaman çizelgesi, bütçe kartı, rehber, filtreler
+│       ├── auth/ · hooks/    Oturum durumu, yönlendirici
+│       └── services/api.js   Backend ile tüm iletişim
+├── backend/                  REST API (Render)
+│   ├── db/migrations/        Sıralı şema değişiklikleri (001–008)
+│   ├── db/schema.sql         Güncel şemanın tam dökümü (otomatik)
+│   ├── scripts/              migrate, seed, check-env, check-secrets
+│   ├── tests/                birim/ (npm test) · entegrasyon/ (npm run test:entegrasyon)
+│   └── src/
+│       ├── routes/ · controllers/   SUNUM: URL eşlemeleri, istek/yanıt
+│       ├── services/                İŞ: kurallar; planner, budget/, summary/, ai/, trip/ saf çekirdek modüller
+│       ├── repositories/            VERİ: parametreli SQL
+│       ├── middleware/              Kimlik, rol, güvenlik başlıkları, hata yönetimi
+│       ├── config/                  Veritabanı, ortam kontrolü, gizli anahtar taraması
+│       └── utils/                   Doğrulama, metin, token, parola, hız sınırı
+└── docs/                     Belgeler (dizin: docs/README.md) ve haftalık raporlar
+```
+
+## Belgeler
+
+| Belge | İçerik |
 |---|---|
-| Yönetici | `yonetici@example.com` |
-| Gezgin | `kullanici01@example.com` … `kullanici12@example.com` |
-
-## API
-
-🔓 herkese açık · 🔑 giriş gerekli · 👤 kendisi veya yönetici · 🛡️ yalnızca yönetici
-
-| Metot | Yol | Erişim | Açıklama |
-|---|---|---|---|
-| GET | `/api/health`, `/api/interests`, `/api/cities` | 🔓 | Durum (sürüm, veritabanı) ve referans listeleri |
-| POST | `/api/auth/register`, `/api/auth/login` | 🔓 | Kayıt / giriş → `{ token, user }` |
-| POST | `/api/auth/logout` | 🔑 | Oturumu sonlandırır |
-| GET | `/api/auth/me` | 🔑 | Giriş yapan kullanıcı |
-| POST | `/api/auth/password` | 🔑 | Parola değiştirir, diğer oturumları kapatır |
-| GET | `/api/pois`, `/api/pois/:id` | 🔓 | POI kataloğu: `city`, `interests`, `tags`, `q`, `priceMax`, `lat`+`lng`+`radiusKm` |
-| GET | `/api/pois/for-me` | 🔑 | İlgi profiline göre puanlı ve gerekçeli liste |
-| POST / PATCH / DELETE | `/api/pois`, `/api/pois/:id` | 🛡️ | POI yönetimi (kullanılan POI silinmez, pasifleştirilir) |
-| GET | `/api/tags` | 🔓 | Etiketler |
-| POST / DELETE | `/api/tags`, `/api/tags/:slug` | 🛡️ | Etiket yönetimi |
-| GET / PUT | `/api/profile` | 🔑 | Kendi ilgi profilim (ilgi düzeyi 1–5, bütçe, tempo) |
-| GET / POST | `/api/users` | 🛡️ | Kullanıcı listesi / kullanıcı ekleme |
-| GET / PATCH / DELETE | `/api/users/:id` | 👤 | Profil (tercih ve ilgileriyle) |
-| PATCH | `/api/users/:id/role` | 🛡️ | Rol değiştirme |
-| GET | `/api/users/:id/trips` | 👤 | Kullanıcının rotaları |
-| POST | `/api/trips/plan` | 🔑 | Gün gün rota **önizlemesi** (ilgi profili + süre/mesafe kısıtları) |
-| POST | `/api/trips/generate` | 🔑 | Rota üret ve kaydet |
-| POST | `/api/trips` | 🔑 | Elle rota (giriş yapan adına) |
-| GET / PATCH / DELETE | `/api/trips/:id` | 👤 | Rota (sahibi veya yönetici) |
-| POST | `/api/trips/:id/share` | 👤 | Paylaşımı aç/kapat, bağlantıyı yenile |
-| GET | `/api/trips/:id/days/:day/path` | 👤 | Günün gerçek yürüme yolu (harita servisi; yoksa düz çizgi + uyarı) |
-| GET | `/api/trips/shared/:code/days/:day/path` | 🔓 | Paylaşılan rotanın günlük yolu (başlangıç noktası hariç) |
-| POST | `/api/trips/:id/guide` | 👤 | Yapay zekâ ile kişisel gezi rehberi + yerel öneriler (doğrulanmış; yoksa şablon). 10 dk'da 5 |
-| GET | `/api/ai-logs` | 🛡️ | Yapay zekâ kullanım günlüğü |
-| POST | `/api/routing/path` | 🔑 | Önizleme için yol: `{ points: [{lat,lng}], modes }` (≤ 12 nokta, şehir içinde) |
-| GET | `/api/trips/shared/:code` | 🔓 | Paylaşılan rota (yalnızca paylaşım açıksa; bütçe ve başlangıç noktası hariç) |
-| GET / PUT | `/api/trips/:id/budget` | 👤 | Tahmini maliyet, bütçe durumu ve öneriler / sınır ve kişi sayısı (`?keep=3,8` ile durak korunur) |
-| POST | `/api/trips/:id/budget/apply` | 👤 | Önerileri uygular: `{ steps: ["degistir:4:11"] }`; plan sunucuda yeniden hesaplanır, değiştiyse 409 |
-| GET | `/api/trips/:id/summary` | 👤 | Gezi özeti: metrikler, gün tablosu, dağılımlar, uyarılar, harita verisi, maliyet |
-| GET | `/api/trips/:id/export?format=csv\|ics\|json&reminder=30` | 👤 | Dışa aktarma (Excel, hatırlatmalı takvim, JSON) |
-| GET | `/api/trips/shared/:code/summary`, `/api/trips/shared/:code/export` | 🔓 | Paylaşılan rotanın özeti ve dosyaları (maliyet/bütçe yok) |
-
-Korumalı uçlara `Authorization: Bearer <token>` başlığıyla istek atılır. Ayrıntılar: [Güvenlik notu](docs/guvenlik-notu.md)
-
-## Ücretsiz yayınlama
-
-1. **Neon:** Proje oluştur → bağlantı adresini kopyala → yerelde `npm run db:setup`.
-2. **Render:** New → Web Service → bu depo → *Root Directory* `backend`, *Build* `npm install`, *Start* `npm start`, plan **Free**. Ortam değişkenleri: `DATABASE_URL`, `CORS_ORIGIN` (Vercel adresin), `JWT_SECRET` (en az 32 karakter rastgele), `NODE_ENV=production`, `ORS_API_KEY` (harita; account.heigit.org'dan ücretsiz), `GROQ_API_KEY` (yapay zekâ; console.groq.com/keys'ten ücretsiz). İkisi de boş bırakılabilir: uygulama düz çizgi ve şablon rehberle çalışır.
-3. **Vercel:** New Project → bu depo → *Root Directory* `frontend` (Vite otomatik algılanır). Ortam değişkeni: `VITE_API_URL` = Render adresin. **API anahtarlarını Vercel'e koymayın** (`VITE_*` değişkenleri tarayıcıya gömülür).
-
-> Render ücretsiz servisi 15 dk boşta kalınca uyur; ilk istek yaklaşık 1 dakika sürebilir. Sunumdan önce siteyi bir kez açın.
+| [Mimari](docs/mimari.md) | Katmanlar, modül haritası, istek akışları |
+| [Veri modeli](docs/veri-modeli.md) | ER diyagramı, tablolar, normalizasyon |
+| [API](docs/api.md) | Tüm uçlar, erişim, durum kodları, örnekler |
+| [Güvenlik notu](docs/guvenlik-notu.md) | Kimlik doğrulama, yetki matrisi, anahtar yönetimi |
+| [Dağıtım](docs/dagitim.md) | Ortam değişkenleri, kurulum, kontrol listesi, sorun giderme |
+| [Kullanılabilirlik](docs/kullanilabilirlik.md) | Erişilebilirlik iyileştirmeleri |
+| [Test raporu](docs/test-raporu.md) | Test piramidi, kapsam, hata listesi |
+| [Demo senaryosu](docs/demo-senaryosu.md) | Sunum akışı |
 
 ## Haftalık ilerleme
 
@@ -162,5 +135,6 @@ Korumalı uçlara `Authorization: Bearer <token>` başlığıyla istek atılır.
 | 11 | İleri modül: Bütçe optimizasyonu | [rapor](docs/haftalar/hafta-11/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-11/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/butce-optimizasyonu.md) |
 | 12 | Raporlama/bildirim: Gezi özeti | [rapor](docs/haftalar/hafta-12/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-12/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/gezi-ozeti.md) |
 | 13 | Test ve hata ayıklama | [rapor](docs/haftalar/hafta-13/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-13/yapay-zeka-gunlugu.md) · [test raporu ve hata listesi](docs/test-raporu.md) |
+| 14 | Dokümantasyon, arayüz iyileştirme, dağıtım hazırlığı | [rapor](docs/haftalar/hafta-14/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-14/yapay-zeka-gunlugu.md) · [dağıtım](docs/dagitim.md) · [kullanılabilirlik](docs/kullanilabilirlik.md) |
 
 Her haftanın raporu ve yapay zekâ kullanım günlüğü `docs/haftalar/hafta-N/` klasöründedir. Güncel kod `main` dalındadır; her haftanın teslim edilen son hali ayrıca `hafta-N` dalında saklanır. Ara sürüm `v0.8.0` etiketiyle işaretlidir (`git checkout v0.8.0`).

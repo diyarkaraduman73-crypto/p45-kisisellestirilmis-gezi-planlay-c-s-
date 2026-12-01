@@ -26,14 +26,14 @@ export default function NavBar() {
   const { user, logout } = useAuth();
   const { path } = useRoute();
   const link = (to, label) => (
-    <a href={`#${to}`} className={path === to ? 'active' : ''}>{label}</a>
+    <a href={`#${to}`} className={path === to ? 'active' : ''} aria-current={path === to ? 'page' : undefined}>{label}</a>
   );
 
   return (
     <header className="topbar">
-      <a href="#/" className="logo">🧭 Gezi Planlayıcı</a>
+      <a href="#/" className="logo"><span aria-hidden="true">🧭</span> Gezi Planlayıcı</a>
       <VersionBadge />
-      <nav className="nav">
+      <nav className="nav" aria-label="Ana menü">
         {link('/', 'Keşfet')}
         {user && link('/planla', 'Planla')}
         {user && link('/profil', 'Profilim')}

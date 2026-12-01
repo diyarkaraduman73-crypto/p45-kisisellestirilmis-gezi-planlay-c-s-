@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { AuthProvider } from './auth/AuthContext.jsx';
 import { useRoute } from './hooks/useRoute.js';
 import NavBar from './components/NavBar.jsx';
@@ -46,11 +47,42 @@ function Router() {
   }
 }
 
+// Hafta 14 (erişilebilirlik): her sayfanın kendi başlığı olsun (sekme adı, ekran okuyucu, geçmiş)
+const TITLES = {
+  '/': 'Keşfet', '/giris': 'Giriş yap', '/kayit': 'Kayıt ol', '/rotalarim': 'Rotalarım',
+  '/planla': 'Rota planla', '/profil': 'Profilim', '/yonetim': 'Yönetim',
+};
+export function pageTitle(path) {
+  const [, section, param, sub] = path.split('/');
+  if (section === 'rota' && param) return sub === 'ozet' ? 'Gezi özeti' : 'Rota';
+  if (section === 'paylasim' && param) return sub === 'ozet' ? 'Paylaşılan gezi özeti' : 'Paylaşılan rota';
+  return TITLES[path] ?? 'Keşfet';
+}
+
+// Sayfa değişince başlığı güncelle ve odağı içeriğin başına taşı: klavye ve ekran okuyucu kullanıcısı
+// menüde kalmaz, yeni sayfanın başından okumaya devam eder (tek sayfalı uygulamalarda sık atlanan bir sorun).
+function useRouteAnnouncer() {
+  const { path } = useRoute();
+  const prev = useRef(path); // ilk yüklemede odak taşınmaz (StrictMode'da efekt iki kez çalışsa da)
+  useEffect(() => {
+    document.title = `${pageTitle(path)} · Gezi Planlayıcı`;
+    if (prev.current === path) return;
+    prev.current = path;
+    document.getElementById('ana-icerik')?.focus({ preventScroll: false });
+  }, [path]);
+}
+
 export default function App() {
+  useRouteAnnouncer();
   return (
     <AuthProvider>
+      <a className="skip-link" href="#ana-icerik" onClick={(e) => { e.preventDefault(); document.getElementById('ana-icerik')?.focus(); }}>
+        İçeriğe geç
+      </a>
       <NavBar />
-      <Router />
+      <div id="ana-icerik" tabIndex={-1} className="content-root">
+        <Router />
+      </div>
     </AuthProvider>
   );
 }

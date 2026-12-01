@@ -26,6 +26,16 @@ export default function TripView({ days, start, totals, header, loadPath, footer
       });
   }, [day, loadPath]);
 
+  const onTabKey = (e) => {
+    const i = days.findIndex((d) => d.day_number === active);
+    const go = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: days.length - 1 }[e.key];
+    if (go === undefined || !days.length) return;
+    e.preventDefault();
+    const next = days[(go + days.length) % days.length].day_number;
+    setActive(next);
+    document.getElementById(`gun-sekme-${next}`)?.focus();
+  };
+
   return (
     <div className="trip-view">
       <aside className="trip-side">
@@ -36,20 +46,22 @@ export default function TripView({ days, start, totals, header, loadPath, footer
             <strong>{Math.round(totals.travel_minutes)}</strong> dk yolculuk
           </p>
         )}
-        <div className="day-tabs" role="tablist">
+        {/* Hafta 14: WAI-ARIA sekme deseni — ok tuşları, Home/End; yalnızca etkin sekme Tab sırasında */}
+        <div className="day-tabs" role="tablist" aria-label="Günler" onKeyDown={onTabKey}>
           {days.map((d) => (
-            <button key={d.day_number} role="tab" aria-selected={d.day_number === active}
+            <button key={d.day_number} role="tab" id={`gun-sekme-${d.day_number}`} aria-controls="gun-paneli"
+                    aria-selected={d.day_number === active} tabIndex={d.day_number === active ? 0 : -1}
                     className={d.day_number === active ? 'active' : ''} style={{ '--day': dayColor(d.day_number) }}
                     onClick={() => setActive(d.day_number)}>
-              {d.day_number}. gün <small>{d.items.length}</small>
+              {d.day_number}. gün <small aria-label={`${d.items.length} durak`}>{d.items.length}</small>
             </button>
           ))}
         </div>
         {day && (
-          <>
+          <div role="tabpanel" id="gun-paneli" aria-labelledby={`gun-sekme-${day.day_number}`}>
             <p className="muted day-summary">{day.summary}</p>
             {day.items.length ? <DayTimeline day={day} /> : <p className="muted">Bu gün için durak yok.</p>}
-          </>
+          </div>
         )}
         {footer?.(active)}
       </aside>

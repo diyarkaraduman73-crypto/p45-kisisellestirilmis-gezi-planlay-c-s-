@@ -1,0 +1,29 @@
+# Render Blueprint (Hafta 14): backend servisinin yapılandırması kod olarak.
+# Render → New → Blueprint → bu depo. Gizli değerler (sync: false) panelden girilir, depoya YAZILMAZ.
+services:
+  - type: web
+    name: gezi-planlayici-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL        # Neon bağlantı adresi
+        sync: false
+      - key: JWT_SECRET          # Render rastgele 32+ karakter üretir
+        generateValue: true
+      - key: CORS_ORIGIN         # https://<proje>.vercel.app
+        sync: false
+      - key: ORS_API_KEY         # isteğe bağlı: harita
+        sync: false
+      - key: GROQ_API_KEY        # isteğe bağlı: yapay zekâ
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b

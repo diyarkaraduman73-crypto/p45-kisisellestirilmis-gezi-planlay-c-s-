@@ -66,7 +66,7 @@ export default function TripSummaryPage({ id, code }) {
 
   const { trip, metrics: m, days, highlights: hl, cost } = s;
   return (
-    <main className="page summary-page" id="ana-icerik">
+    <main className="page summary-page">
       <div className="page-head">
         <div>
           <a href={back} className="link-btn back no-print">← Rotaya dön</a>
