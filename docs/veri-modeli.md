@@ -105,6 +105,8 @@ erDiagram
         float start_lat
         float start_lng
         jsonb ai_guide
+        int budget_limit "NULL veya 1-10M TL"
+        smallint travelers "1-20"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -150,6 +152,7 @@ erDiagram
 | **Rota** | `trips` | Kullanıcının bir şehir için oluşturduğu gezi; üretim parametreleri ve paylaşım ayarı (Hafta 7) |
 | **Gün planı** | `day_plans`, `day_plan_items` | Rotanın her günü; sıralı, saatli duraklar ve önceki noktadan yol süresi/mesafesi (Hafta 7) |
 | **Yapay zekâ** | `trips.ai_guide`, `ai_logs` | Rotanın son kişisel rehberi (JSONB) ve her yapay zekâ çağrısının günlüğü: model, istem sürümü, doğrulama durumu, süre (Hafta 10). `ai_guide` JSONB çünkü biçimi istem sürümüyle değişebilir ve hep bütün olarak okunur/yazılır; sorgulanan alanlar (`ai_logs.status`, `created_at`) ise ayrı sütun |
+| **Bütçe** | `trips.budget_limit`, `trips.travelers` | Rotanın toplam bütçe sınırı ve kişi sayısı (Hafta 11). **Maliyetin kendisi saklanmaz**: fiyat seviyesi, plan ve varsayımlardan her istekte hesaplanır; saklansaydı plan veya katalog değişince bayat kalırdı (türetilmiş veri tekrarı) |
 
 ## İlişki türleri
 

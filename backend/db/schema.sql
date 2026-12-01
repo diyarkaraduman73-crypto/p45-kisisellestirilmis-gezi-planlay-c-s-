@@ -314,9 +314,13 @@ CREATE TABLE public.trips (
     generated boolean DEFAULT false NOT NULL,
     is_public boolean DEFAULT false NOT NULL,
     ai_guide jsonb,
+    budget_limit integer,
+    travelers smallint DEFAULT 1 NOT NULL,
+    CONSTRAINT chk_trips_budget_limit CHECK (((budget_limit IS NULL) OR ((budget_limit >= 1) AND (budget_limit <= 10000000)))),
     CONSTRAINT chk_trips_day_window CHECK (((day_start IS NULL) OR (day_end IS NULL) OR (day_end >= (day_start + '03:00:00'::interval)))),
     CONSTRAINT chk_trips_pace CHECK (((pace IS NULL) OR ((pace)::text = ANY ((ARRAY['sakin'::character varying, 'normal'::character varying, 'yogun'::character varying])::text[])))),
     CONSTRAINT chk_trips_start_point CHECK (((start_lat IS NULL) = (start_lng IS NULL))),
+    CONSTRAINT chk_trips_travelers CHECK (((travelers >= 1) AND (travelers <= 20))),
     CONSTRAINT trips_day_count_check CHECK (((day_count >= 1) AND (day_count <= 14)))
 );
 
@@ -634,6 +638,12 @@ CREATE INDEX idx_pois_active_city ON public.pois USING btree (city_id) WHERE is_
 --
 
 CREATE INDEX idx_pois_city_interest ON public.pois USING btree (city_id, interest_id);
+
+--
+-- Name: idx_pois_city_interest_price; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_pois_city_interest_price ON public.pois USING btree (city_id, interest_id, price_level) WHERE is_active;
 
 --
 -- Name: idx_pois_interest; Type: INDEX; Schema: public; Owner: -

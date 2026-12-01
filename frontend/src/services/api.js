@@ -84,6 +84,10 @@ export const api = {
   // yapay zekâ (Hafta 10): kişisel gezi rehberi + yerel öneriler (anahtar sunucuda)
   generateGuide: (id) => request(`/api/trips/${id}/guide`, { method: 'POST' }),
   aiLogs: () => request('/api/ai-logs?limit=30'),
+  // bütçe optimizasyonu (Hafta 11): maliyet + öneriler; sınır/kişi; önerileri uygula (plan sunucuda yeniden hesaplanır)
+  tripBudget: (id, keep = []) => request(`/api/trips/${id}/budget${keep.length ? `?keep=${keep.join(',')}` : ''}`),
+  setTripBudget: (id, data) => request(`/api/trips/${id}/budget`, { method: 'PUT', body: data }),
+  applyTripBudget: (id, steps, keep = []) => request(`/api/trips/${id}/budget/apply`, { method: 'POST', body: { steps, keep } }),
   sharedDayPath: (code, day) => request(`/api/trips/shared/${encodeURIComponent(code)}/days/${day}/path`),
 
   // yönetici

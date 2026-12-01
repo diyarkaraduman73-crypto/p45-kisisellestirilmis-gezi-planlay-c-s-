@@ -56,6 +56,7 @@ sequenceDiagram
 | `GET /api/auth/me`, `POST /logout`, `/password` | 401 | ✔ | ✔ |
 | `POST /api/trips` | 401 | ✔ (kendi adına) | ✔ |
 | `GET/PATCH/DELETE /api/trips/:id` | 401 | yalnızca kendi rotası, diğerleri 403 | ✔ tümü |
+| `GET/PUT /api/trips/:id/budget`, `POST .../budget/apply` (H11) | 401 | yalnızca kendi rotası, diğerleri 403 | ✔ tümü |
 | `GET/PATCH/DELETE /api/users/:id`, `/:id/trips` | 401 | yalnızca kendisi | ✔ tümü |
 | `GET/POST /api/users`, `PATCH /api/users/:id/role` | 401 | 403 | ✔ |
 | `POST/PATCH/DELETE /api/pois` | 401 | 403 | ✔ |
@@ -106,3 +107,9 @@ sequenceDiagram
 - Model çıktısı **güvenilmeyen girdi** gibi işlenir: HTML/markdown/web adresi temizlenir, kimlikler plan/katalogla karşılaştırılır (D1–D8); arayüz metni React ile düz metin olarak basar (`dangerouslySetInnerHTML` yok).
 - Maliyet/kötüye kullanım: kullanıcı başına 10 dakikada 5 üretim, dışarıya dakikada 20 istek.
 - `ai_logs` istemin kendisini değil sürümünü ve SHA-256 özetini saklar; kayıtları yalnızca yönetici görür.
+
+### Bütçe verisi (Hafta 11)
+
+- Bütçe sınırı ve kişi sayısı kişisel bilgi sayılır: yalnızca rota sahibi ve yönetici görür; paylaşım sayfasında ve `/api/trips/shared/:code` yanıtında **yer almaz** (entegrasyon testi 9d).
+- Öneri uygulanırken istemciden plan, fiyat veya tasarruf tutarı **alınmaz**; istemci yalnızca gördüğü önerilerin imzasını gönderir, sunucu aynı girdilerle yeniden hesaplar ve imzalar tutmazsa 409 döner. Böylece kullanıcı bütçe kurallarını atlatan bir plan (ör. pasif POI, pencere dışı saat) kaydedemez.
+

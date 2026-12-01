@@ -8,6 +8,19 @@ Bu projede [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.MINOR.PATC
 
 Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir. Çalışan sürüm `GET /api/health` yanıtındaki `version` alanında ve arayüzün üst çubuğunda görünür.
 
+## [0.11.0] — 2026-12-01 · Bütçe optimizasyonu (Hafta 11)
+
+### Eklendi
+- Maliyet modeli: giriş (fiyat seviyesinden), toplu taşıma binişi, günde bir öğle yemeği; kişi sayısıyla çarpılır; varsayımlar sürümlü (`maliyet-v1`).
+- Rota başına bütçe sınırı ve kişi sayısı (migration 008, `CHECK` kısıtları); durum: limitsiz / uygun / sınırda / aşım.
+- Aşımda açgözlü optimizasyon: aynı türden daha ucuz ve yakın yerle değiştir, gerekirse çıkar; gün yeniden çizelgelenir; "kalsın" listesi.
+- Uçlar: `GET/PUT /api/trips/:id/budget`, `POST /api/trips/:id/budget/apply` (istemci öneri imzası gönderir, sunucu yeniden hesaplar; değiştiyse 409).
+- Arayüz: rota sayfasında "💰 Bütçe" kartı.
+
+### Değişti
+- Rota yanıtında duraklar fiyat seviyesi ve semtle geliyor.
+- Paylaşılan rota yanıtından bütçe sınırı ve kişi sayısı çıkarıldı.
+
 ## [0.10.0] — 2026-11-26 · Yapay zekâ bileşeni (Hafta 10)
 
 ### Eklendi

@@ -1,4 +1,5 @@
 // ENTEGRASYON TESTİ (uçtan uca): kullanıcı → veritabanı → Modül A (profil + katalog) → Modül B (rota + paylaşım)
+// → harita (H9) → yapay zekâ (H10) → bütçe (H11)
 //
 // Çalışan bir API'ye gerçek HTTP istekleri atar; hiçbir katman taklit (mock) edilmez.
 //   1. terminal:  npm run db:setup && npm run dev
@@ -176,6 +177,42 @@ test('9c) Yapay zekâ (H10): rehber üretilir, doğrulanmış; öneriler planda 
 
   assert.deepEqual((await call('GET', `/api/trips/${ctx.tripId}`)).data.ai_guide.genel_bakis, g.genel_bakis, 'kaydedildi');
   assert.equal((await call('GET', '/api/ai-logs')).status, 403, 'günlük yalnızca yöneticiye açık');
+});
+
+test('9d) Bütçe (H11): maliyet hesaplanır; aşımda öneri; öneri sunucuda yeniden hesaplanıp uygulanır', async (t) => {
+  if (skip) return t.skip(skip);
+  const b0 = await call('GET', `/api/trips/${ctx.tripId}/budget`);
+  assert.equal(b0.status, 200, JSON.stringify(b0.data));
+  assert.equal(b0.data.cost.status.code, 'limitsiz');
+  assert.equal(b0.data.optimization.steps.length, 0, 'sınır yokken öneri yok (B5)');
+  assert.ok(b0.data.cost.total > 0 && b0.data.assumptions.version);
+
+  assert.equal((await call('PUT', `/api/trips/${ctx.tripId}/budget`, { limit: -1 })).status, 400, 'B1');
+  assert.equal((await call('PUT', `/api/trips/${ctx.tripId}/budget`, { travelers: 50 })).status, 400, 'B2');
+  assert.equal((await call('GET', `/api/trips/${ctx.tripId}/budget`, null, false)).status, 401);
+
+  // 1 kişilik toplam kadar sınır, 2 kişi → kesin aşım
+  const set = await call('PUT', `/api/trips/${ctx.tripId}/budget`, { limit: Math.round(b0.data.cost.total), travelers: 2 });
+  assert.equal(set.status, 200, JSON.stringify(set.data));
+  assert.equal(set.data.cost.status.code, 'asim');
+  const steps = set.data.optimization.steps;
+  assert.ok(steps.length > 0, 'aşımda en az bir öneri');
+
+  const stale = await call('POST', `/api/trips/${ctx.tripId}/budget/apply`, { steps: ['cikar:999999:'] });
+  assert.equal(stale.status, 409, 'istemcinin gördüğü öneri sunucununkiyle aynı değilse uygulanmaz (B6)');
+
+  const sig = `${steps[0].type}:${steps[0].from.poi_id}:${steps[0].to?.poi_id ?? ''}`;
+  const ap = await call('POST', `/api/trips/${ctx.tripId}/budget/apply`, { steps: [sig] });
+  assert.equal(ap.status, 200, JSON.stringify(ap.data));
+  assert.ok(ap.data.budget.cost.total < set.data.cost.total, 'toplam azalmalı');
+  assert.equal(ap.data.trip.ai_guide, null, 'plan değişti → eski rehber silindi (Y8)');
+  const ids = ap.data.trip.days.flatMap((d) => d.items.map((i) => i.poi_id));
+  assert.ok(!ids.includes(steps[0].from.poi_id), 'önerilen durak plandan çıktı');
+
+  const code = (await call('POST', `/api/trips/${ctx.tripId}/share`, { isPublic: true })).data.shareCode;
+  const pub = await call('GET', `/api/trips/shared/${code}`, null, false);
+  assert.equal(pub.data.budget_limit, undefined, 'B7: bütçe paylaşılmaz');
+  ctx.planAfterBudget = ap.data.trip;
 });
 
 test('10) Temizlik: rota silinir, çıkıştan sonra token geçersiz', async (t) => {

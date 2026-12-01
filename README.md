@@ -1,6 +1,6 @@
 # 🧭 P45 · Kişiselleştirilmiş Gezi Planlayıcı
 
-**Güncel sürüm:** `0.10.0` · Ara sürüm (vize): `v0.8.0` · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/demo-senaryosu.md)
+**Güncel sürüm:** `0.11.0` · Ara sürüm (vize): `v0.8.0` · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/demo-senaryosu.md)
 
 **Öğrenci:** Diyar Karaduman · **Numara:** 251161035
 
@@ -10,7 +10,7 @@
 |---|---|
 | **Problem** | Gezginler ilgi alanlarına uygun, zaman ve konuma göre optimize rota oluşturmakta zorlanıyor. |
 | **Hedef kullanıcı** | Yerli ve yabancı gezginler |
-| **Temel modüller** | İlgi/tercih profili · POI kataloğu · Rota üretimi · Harita/gün planı · Kaydet/paylaş · Öneri |
+| **Temel modüller** | İlgi/tercih profili · POI kataloğu · Rota üretimi · Harita/gün planı · Kaydet/paylaş · Öneri · Bütçe optimizasyonu |
 | **Yapay zekâ** | Tercih ve süreye göre gün gün gezi planı ve yerel öneriler — [nasıl çalışır](docs/moduller/yapay-zeka-bileseni.md) |
 
 ## Teknolojiler
@@ -76,8 +76,8 @@ Veritabanı ile çalışmak için Neon'da ücretsiz proje açın, bağlantı adr
 
 | Komut | Ne yapar | Gereken |
 |---|---|---|
-| `npm test` | Birim testleri: rota planlayıcı ve doğrulama | Hiçbir şey (veritabanı/sunucu gerekmez) |
-| `npm run test:entegrasyon` | Uçtan uca senaryo: kayıt → profil → plan → kaydet → paylaş → sil (gerçek HTTP + SQL) | Başka bir terminalde `npm run dev` ve `DATABASE_URL` |
+| `npm test` | Birim testleri: planlayıcı, doğrulama, harita, yapay zekâ, bütçe | Hiçbir şey (veritabanı/sunucu gerekmez) |
+| `npm run test:entegrasyon` | Uçtan uca senaryo: kayıt → profil → plan → kaydet → paylaş → harita → rehber → bütçe → sil (gerçek HTTP + SQL) | Başka bir terminalde `npm run dev` ve `DATABASE_URL` |
 
 Yayındaki sunucuya karşı: `API_URL=https://<servis>.onrender.com npm run test:entegrasyon`
 
@@ -129,7 +129,9 @@ Yayındaki sunucuya karşı: `API_URL=https://<servis>.onrender.com npm run test
 | POST | `/api/trips/:id/guide` | 👤 | Yapay zekâ ile kişisel gezi rehberi + yerel öneriler (doğrulanmış; yoksa şablon). 10 dk'da 5 |
 | GET | `/api/ai-logs` | 🛡️ | Yapay zekâ kullanım günlüğü |
 | POST | `/api/routing/path` | 🔑 | Önizleme için yol: `{ points: [{lat,lng}], modes }` (≤ 12 nokta, şehir içinde) |
-| GET | `/api/trips/shared/:code` | 🔓 | Paylaşılan rota (yalnızca paylaşım açıksa) |
+| GET | `/api/trips/shared/:code` | 🔓 | Paylaşılan rota (yalnızca paylaşım açıksa; bütçe ve başlangıç noktası hariç) |
+| GET / PUT | `/api/trips/:id/budget` | 👤 | Tahmini maliyet, bütçe durumu ve öneriler / sınır ve kişi sayısı (`?keep=3,8` ile durak korunur) |
+| POST | `/api/trips/:id/budget/apply` | 👤 | Önerileri uygular: `{ steps: ["degistir:4:11"] }`; plan sunucuda yeniden hesaplanır, değiştiyse 409 |
 
 Korumalı uçlara `Authorization: Bearer <token>` başlığıyla istek atılır. Ayrıntılar: [Güvenlik notu](docs/guvenlik-notu.md)
 
@@ -153,5 +155,6 @@ Korumalı uçlara `Authorization: Bearer <token>` başlığıyla istek atılır.
 | 8 | **VİZE** · Ara sürüm `v0.8.0`, entegrasyon, sözlü hazırlık | [rapor](docs/haftalar/hafta-8/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-8/yapay-zeka-gunlugu.md) · [demo senaryosu](docs/demo-senaryosu.md) |
 | 9 | Harici API entegrasyonu: Harita | [rapor](docs/haftalar/hafta-9/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-9/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/harita-entegrasyonu.md) |
 | 10 | Yapay zekâ bileşeni: kişisel plan ve öneri | [rapor](docs/haftalar/hafta-10/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-10/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/yapay-zeka-bileseni.md) |
+| 11 | İleri modül: Bütçe optimizasyonu | [rapor](docs/haftalar/hafta-11/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-11/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/butce-optimizasyonu.md) |
 
 Her haftanın raporu ve yapay zekâ kullanım günlüğü `docs/haftalar/hafta-N/` klasöründedir. Güncel kod `main` dalındadır; her haftanın teslim edilen son hali ayrıca `hafta-N` dalında saklanır. Ara sürüm `v0.8.0` etiketiyle işaretlidir (`git checkout v0.8.0`).

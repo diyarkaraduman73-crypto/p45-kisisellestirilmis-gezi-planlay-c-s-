@@ -2,6 +2,7 @@
 import * as tripService from '../services/tripService.js';
 import * as routePlanService from '../services/routePlanService.js';
 import * as aiGuideService from '../services/aiGuideService.js';
+import * as budgetService from '../services/budgetService.js';
 
 export const get = async (req, res) => res.json(await tripService.getTrip(req.actor, req.params.id));
 export const getShared = async (req, res) => res.json(await tripService.getTripByShareCode(req.params.code));
@@ -17,3 +18,7 @@ export const generate = async (req, res) => res.status(201).json(await routePlan
 export const dayPath = async (req, res) => res.json(await tripService.getDayPath(req.actor, req.params.id, req.params.day));
 export const sharedDayPath = async (req, res) => res.json(await tripService.getSharedDayPath(req.params.code, req.params.day));
 export const guide = async (req, res) => res.status(201).json(await aiGuideService.createGuide(req.actor, req.params.id));
+// Bütçe optimizasyonu (Hafta 11)
+export const budget = async (req, res) => res.json(await budgetService.getBudget(req.actor, req.params.id, req.query));
+export const setBudget = async (req, res) => res.json(await budgetService.setBudget(req.actor, req.params.id, req.body || {}));
+export const applyBudget = async (req, res) => res.json(await budgetService.applyBudget(req.actor, req.params.id, req.body || {}));

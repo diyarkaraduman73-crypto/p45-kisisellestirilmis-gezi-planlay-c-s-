@@ -85,7 +85,8 @@ export async function getTrip(actor, rawId) {
 export async function getTripByShareCode(code) {
   const trip = await tripRepository.findPublicByShareCode(String(code));
   if (!trip) throw new NotFoundError('Rota bulunamadı veya paylaşıma kapalı');
-  const { user_id, start_lat, start_lng, share_code, ...publicTrip } = trip; // sahip ve başlangıç (ör. otel) konumu paylaşılmaz
+  // Sahip, başlangıç (ör. otel) konumu ve bütçe bilgisi paylaşılmaz (R11, B7)
+  const { user_id, start_lat, start_lng, share_code, budget_limit, travelers, ...publicTrip } = trip;
   return publicTrip;
 }
 

@@ -1,9 +1,11 @@
-// Kayıtlı rota: gün gün plan + harita + paylaşım ayarları (yalnızca sahibi / yönetici; sunucu 403 verir)
+// Kayıtlı rota: gün gün plan + harita + paylaşım ayarları + bütçe (H11) + rehber (H10)
+// (yalnızca sahibi / yönetici; sunucu 403 verir)
 import { useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 import { navigate } from '../hooks/useRoute.js';
 import TripView, { savedTripToView } from '../components/TripView.jsx';
 import TripGuide from '../components/TripGuide.jsx';
+import BudgetPanel from '../components/BudgetPanel.jsx';
 
 export const shareUrl = (code) => `${window.location.origin}${window.location.pathname}#/paylasim/${code}`;
 
@@ -42,11 +44,15 @@ export default function TripDetailPage({ id }) {
   return (
     <main className="planner-result">
       <TripView
+        key={trip.updated_at} /* plan değişince (ör. bütçe önerisi) gün sekmesi ve yol önbelleği sıfırlanır */
         {...view}
         loadPath={(day) => api.tripDayPath(trip.id, day.day_number)}
         footer={(activeDay) => (
-          <TripGuide guide={trip.ai_guide} activeDay={activeDay}
-                     onGenerate={async () => { const g = await api.generateGuide(trip.id); setTrip((t) => ({ ...t, ai_guide: g })); }} />
+          <>
+            <BudgetPanel tripId={trip.id} onApplied={setTrip} />
+            <TripGuide guide={trip.ai_guide} activeDay={activeDay}
+                       onGenerate={async () => { const g = await api.generateGuide(trip.id); setTrip((t) => ({ ...t, ai_guide: g })); }} />
+          </>
         )}
         header={
           <>

@@ -22,5 +22,9 @@ router.delete('/:id', requireAuth, h(c.remove));      // sahibi veya yönetici
 router.get('/:id/days/:day/path', requireAuth, pathLimit, h(c.dayPath)); // gerçek yürüme yolu (harita servisi)
 router.post('/:id/guide', requireAuth, guideLimit, h(c.guide)); // yapay zekâ ile kişisel gezi rehberi + öneriler
 router.post('/:id/share', requireAuth, h(c.share));   // sahibi: paylaşımı aç/kapat, bağlantıyı yenile
+// Bütçe optimizasyonu (Hafta 11): maliyet + durum + öneriler; sınır/kişi sayısı; önerileri uygula
+router.get('/:id/budget', requireAuth, h(c.budget));
+router.put('/:id/budget', requireAuth, h(c.setBudget));
+router.post('/:id/budget/apply', requireAuth, h(c.applyBudget));
 
 export default router;

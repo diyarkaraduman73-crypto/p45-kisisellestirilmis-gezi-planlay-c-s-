@@ -46,7 +46,7 @@ export async function findById(id, db = requireDb()) {
   const { rows } = await db.query(
     `SELECT t.id, t.user_id, t.title, t.start_date, t.day_count, t.share_code, t.is_public,
             t.generated, t.pace, to_char(t.day_start, 'HH24:MI') AS day_start, to_char(t.day_end, 'HH24:MI') AS day_end,
-            t.start_lat, t.start_lng, t.ai_guide, t.created_at, t.updated_at, c.name AS city,
+            t.start_lat, t.start_lng, t.ai_guide, t.budget_limit, t.travelers, t.created_at, t.updated_at, c.name AS city,
             COALESCE((
               SELECT json_agg(json_build_object(
                        'id', d.id, 'day_number', d.day_number, 'summary', d.summary,
@@ -59,6 +59,7 @@ export async function findById(id, db = requireDb()) {
                                   'travel_mode', it.travel_mode, 'interest', i.slug,
                                   'note', it.note, 'poi_id', p.id, 'name', p.name,
                                   'lat', p.lat, 'lng', p.lng, 'visit_minutes', p.visit_minutes,
+                                  'price_level', p.price_level, 'district', p.district,
                                   'is_active', p.is_active)
                                 ORDER BY it.visit_order)
                          FROM day_plan_items it JOIN pois p ON p.id = it.poi_id
@@ -135,4 +136,10 @@ export async function remove(id) {
 // Yapay zekâ rehberini kaydeder (Hafta 10)
 export async function setGuide(id, guide) {
   await requireDb().query('UPDATE trips SET ai_guide = $2 WHERE id = $1', [id, JSON.stringify(guide)]);
+}
+
+// Bütçe kısıtını kaydeder (Hafta 11). limit null = sınır yok.
+export async function setBudget(id, { limit, travelers }) {
+  await requireDb().query('UPDATE trips SET budget_limit = $2, travelers = $3 WHERE id = $1', [id, limit, travelers]);
+  return findById(id);
 }
