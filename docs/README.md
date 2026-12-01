@@ -10,7 +10,9 @@
 | [guvenlik-notu.md](guvenlik-notu.md) | Geliştirici / değerlendiren | Kimlik doğrulama, yetki matrisi, anahtar yönetimi, OWASP |
 | [test-raporu.md](test-raporu.md) | Geliştirici / değerlendiren | Test piramidi, kapsam, hata listesi |
 | [kullanilabilirlik.md](kullanilabilirlik.md) | Herkes | Erişilebilirlik ve arayüz iyileştirmeleri |
-| [demo-senaryosu.md](demo-senaryosu.md) | Sunum | Adım adım demo akışı |
+| [final-rapor.md](final-rapor.md) | Değerlendiren | Final özeti, ölçüler, doğrulama, sınırlar |
+| [mimari-kararlar.md](mimari-kararlar.md) | Geliştirici / değerlendiren | Kararlar, artı/eksi, alternatifler |
+| [demo-senaryosu.md](demo-senaryosu.md) · [sunum.md](sunum.md) | Sunum | Final demo akışı, slayt taslağı, prova listesi |
 
 ## Modüller
 

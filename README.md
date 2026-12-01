@@ -1,6 +1,6 @@
 # 🧭 P45 · Kişiselleştirilmiş Gezi Planlayıcı
 
-**Güncel sürüm:** `0.14.0` · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/demo-senaryosu.md) · [Belgeler](docs/README.md)
+**Final sürüm:** `v1.0.0` · [Final raporu](docs/final-rapor.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/demo-senaryosu.md) · [Belgeler](docs/README.md)
 
 **Öğrenci:** Diyar Karaduman · **Numara:** 251161035
 
@@ -118,7 +118,9 @@ Neon (veritabanı) → Render (API, `render.yaml` ile tek tıkla) → Vercel (ar
 | [Dağıtım](docs/dagitim.md) | Ortam değişkenleri, kurulum, kontrol listesi, sorun giderme |
 | [Kullanılabilirlik](docs/kullanilabilirlik.md) | Erişilebilirlik iyileştirmeleri |
 | [Test raporu](docs/test-raporu.md) | Test piramidi, kapsam, hata listesi |
-| [Demo senaryosu](docs/demo-senaryosu.md) | Sunum akışı |
+| [Mimari kararlar](docs/mimari-kararlar.md) | 15 karar, artı/eksi ve alternatifler |
+| [Final raporu](docs/final-rapor.md) | Sistem özeti, ölçüler, final doğrulama, sınırlar, gelecek çalışmalar |
+| [Demo senaryosu](docs/demo-senaryosu.md) · [Sunum taslağı](docs/sunum.md) | Final demosu ve sunum |
 
 ## Haftalık ilerleme
 
@@ -136,5 +138,6 @@ Neon (veritabanı) → Render (API, `render.yaml` ile tek tıkla) → Vercel (ar
 | 12 | Raporlama/bildirim: Gezi özeti | [rapor](docs/haftalar/hafta-12/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-12/yapay-zeka-gunlugu.md) · [modül açıklaması](docs/moduller/gezi-ozeti.md) |
 | 13 | Test ve hata ayıklama | [rapor](docs/haftalar/hafta-13/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-13/yapay-zeka-gunlugu.md) · [test raporu ve hata listesi](docs/test-raporu.md) |
 | 14 | Dokümantasyon, arayüz iyileştirme, dağıtım hazırlığı | [rapor](docs/haftalar/hafta-14/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-14/yapay-zeka-gunlugu.md) · [dağıtım](docs/dagitim.md) · [kullanılabilirlik](docs/kullanilabilirlik.md) |
+| 15 | **Final** · Entegrasyon ve savunma hazırlığı, `v1.0.0` | [rapor](docs/haftalar/hafta-15/rapor.md) · [yapay zekâ günlüğü](docs/haftalar/hafta-15/yapay-zeka-gunlugu.md) · [final raporu](docs/final-rapor.md) · [sunum](docs/sunum.md) |
 
-Her haftanın raporu ve yapay zekâ kullanım günlüğü `docs/haftalar/hafta-N/` klasöründedir. Güncel kod `main` dalındadır; her haftanın teslim edilen son hali ayrıca `hafta-N` dalında saklanır. Ara sürüm `v0.8.0` etiketiyle işaretlidir (`git checkout v0.8.0`).
+Her haftanın raporu ve yapay zekâ kullanım günlüğü `docs/haftalar/hafta-N/` klasöründedir. Güncel kod `main` dalındadır; her haftanın teslim edilen son hali ayrıca `hafta-N` dalında saklanır. Ara sürüm `v0.8.0`, final sürüm `v1.0.0` etiketiyle işaretlidir (`git checkout v1.0.0`).

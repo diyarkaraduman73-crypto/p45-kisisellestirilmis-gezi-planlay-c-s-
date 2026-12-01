@@ -8,6 +8,19 @@ Bu projede [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.MINOR.PATC
 
 Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir. Çalışan sürüm `GET /api/health` yanıtındaki `version` alanında ve arayüzün üst çubuğunda görünür.
 
+## [1.0.0] — 2026-12-01 · Final sürüm (Hafta 15)
+
+İlk kararlı sürüm. Bu sürümden itibaren API'de geriye uyumsuz değişiklik MAJOR sürüm artışı gerektirir.
+
+### Eklendi
+- [Final raporu](docs/final-rapor.md), [mimari kararlar](docs/mimari-kararlar.md) (artı/eksi), [sunum taslağı](docs/sunum.md), final [demo senaryosu](docs/demo-senaryosu.md).
+
+### Doğrulandı
+- Temiz kurulum: depo sıfırdan klonlandı, boş PostgreSQL 16'ya 8 migration + seed, 104 birim + 21 entegrasyon testi geçti.
+
+### Değişti
+- Yeni özellik eklenmedi (son hafta büyük değişiklik yapılmaz); yalnızca sürüm ve belgeler.
+
 ## [0.14.0] — 2026-12-01 · Dokümantasyon, arayüz ve dağıtım hazırlığı (Hafta 14)
 
 ### Eklendi
