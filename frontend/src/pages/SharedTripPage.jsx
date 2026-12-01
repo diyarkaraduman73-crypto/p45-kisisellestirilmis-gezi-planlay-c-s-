@@ -37,6 +37,7 @@ export default function SharedTripPage({ code }) {
             <span className="badge">Paylaşılan rota</span>
             <h1>{trip.title}</h1>
             <p className="muted">{trip.city} · {trip.day_count} gün</p>
+            <a href={`#/paylasim/${code}/ozet`} className="ghost as-link">📋 Gezi özeti ve takvim</a>
             <a className="primary as-link" href="#/kayit">Kendi rotanı oluştur</a>
           </>
         }

@@ -8,6 +8,17 @@ Bu projede [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.MINOR.PATC
 
 Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir. Çalışan sürüm `GET /api/health` yanıtındaki `version` alanında ve arayüzün üst çubuğunda görünür.
 
+## [0.12.0] — 2026-12-01 · Gezi özeti (Hafta 12)
+
+### Eklendi
+- Gezi özeti sayfası (`#/rota/:id/ozet`, `#/paylasim/:kod/ozet`): sayı kartları, tüm günler tek haritada, gün gün tablo, ilgi alanı ve semt dağılımı, öne çıkanlar, yazdır/PDF.
+- Veri kalitesi uyarıları: pasif durak, boş gün, saatsiz durak, eksik yol bilgisi, tarihsiz rota.
+- Dışa aktarma: CSV (Türkçe Excel uyumlu, formül enjeksiyonu korumalı), takvim `.ics` (Europe/Istanbul, durak başına 0/15/30/60 dk hatırlatma), JSON.
+- Uçlar: `GET /api/trips/:id/summary`, `GET /api/trips/:id/export`, `GET /api/trips/shared/:code/summary`, `GET /api/trips/shared/:code/export` (paylaşımda maliyet/bütçe yok); dakikada 20 indirme.
+
+### Değişti
+- CORS yanıtında `Content-Disposition` ve `Retry-After` başlıkları tarayıcı koduna açıldı.
+
 ## [0.11.0] — 2026-12-01 · Bütçe optimizasyonu (Hafta 11)
 
 ### Eklendi

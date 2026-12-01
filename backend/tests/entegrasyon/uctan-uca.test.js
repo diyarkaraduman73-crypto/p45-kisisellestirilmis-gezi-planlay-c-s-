@@ -1,5 +1,5 @@
 // ENTEGRASYON TESTİ (uçtan uca): kullanıcı → veritabanı → Modül A (profil + katalog) → Modül B (rota + paylaşım)
-// → harita (H9) → yapay zekâ (H10) → bütçe (H11)
+// → harita (H9) → yapay zekâ (H10) → bütçe (H11) → gezi özeti (H12)
 //
 // Çalışan bir API'ye gerçek HTTP istekleri atar; hiçbir katman taklit (mock) edilmez.
 //   1. terminal:  npm run db:setup && npm run dev
@@ -213,6 +213,42 @@ test('9d) Bütçe (H11): maliyet hesaplanır; aşımda öneri; öneri sunucuda y
   const pub = await call('GET', `/api/trips/shared/${code}`, null, false);
   assert.equal(pub.data.budget_limit, undefined, 'B7: bütçe paylaşılmaz');
   ctx.planAfterBudget = ap.data.trip;
+});
+
+test('9e) Gezi özeti (H12): metrikler planla tutarlı; csv/ics/json iner; paylaşımda maliyet yok', async (t) => {
+  if (skip) return t.skip(skip);
+  const s = await call('GET', `/api/trips/${ctx.tripId}/summary`);
+  assert.equal(s.status, 200, JSON.stringify(s.data));
+  const stops = ctx.planAfterBudget.days.reduce((a, d) => a + d.items.length, 0);
+  assert.equal(s.data.metrics.stops, stops, 'özet güncel plandan hesaplanır (Ö2)');
+  assert.equal(s.data.by_interest.reduce((a, x) => a + x.count, 0), stops);
+  assert.equal(s.data.trip.start_date, '2026-12-05');
+  assert.ok(s.data.cost && s.data.cost.total > 0, 'sahibi maliyeti görür');
+
+  const raw = async (path, auth = true) => {
+    const res = await fetch(`${API}${path}`, { headers: auth && token ? { Authorization: `Bearer ${token}` } : {} });
+    return { status: res.status, type: res.headers.get('content-type'), disp: res.headers.get('content-disposition'), body: await res.text() };
+  };
+  const csv = await raw(`/api/trips/${ctx.tripId}/export?format=csv`);
+  assert.equal(csv.status, 200);
+  assert.match(csv.type, /text\/csv/);
+  assert.match(csv.disp, /attachment; filename="gezi-entegrasyon-rotasi\.csv"/);
+  assert.equal(csv.body.trim().split('\r\n').length, 1 + stops);
+  const ics = await raw(`/api/trips/${ctx.tripId}/export?format=ics&reminder=15`);
+  assert.equal(ics.status, 200);
+  assert.equal(ics.body.match(/BEGIN:VEVENT/g).length, stops);
+  assert.ok(ics.body.includes('TRIGGER:-PT15M'));
+  assert.equal((await raw(`/api/trips/${ctx.tripId}/export?format=pdf`)).status, 400);
+  assert.equal((await raw(`/api/trips/${ctx.tripId}/export?format=csv`, false)).status, 401);
+
+  const code = (await call('POST', `/api/trips/${ctx.tripId}/share`, { isPublic: true })).data.shareCode;
+  const pub = await call('GET', `/api/trips/shared/${code}/summary`, null, false);
+  assert.equal(pub.status, 200);
+  assert.equal(pub.data.cost, null, 'Ö3: paylaşımda maliyet yok');
+  assert.equal(pub.data.start, null, 'Ö3: başlangıç noktası yok');
+  const pubJson = await raw(`/api/trips/shared/${code}/export?format=json`, false);
+  assert.equal(pubJson.status, 200);
+  assert.ok(!/budget_limit|travelers|user_id|start_lat/.test(pubJson.body));
 });
 
 test('10) Temizlik: rota silinir, çıkıştan sonra token geçersiz', async (t) => {

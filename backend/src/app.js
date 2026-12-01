@@ -14,7 +14,8 @@ const origins = (process.env.CORS_ORIGIN || '*')
   .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
-app.use(cors({ origin: origins.includes('*') ? true : origins }));
+// exposedHeaders: tarayıcıdaki kod indirilen dosyanın adını (H12) ve 429 bekleme süresini okuyabilsin
+app.use(cors({ origin: origins.includes('*') ? true : origins, exposedHeaders: ['Content-Disposition', 'Retry-After'] }));
 app.use(securityHeaders);
 app.use(express.json({ limit: '100kb' })); // aşırı büyük gövdeler reddedilir
 

@@ -9,10 +9,15 @@ const pathLimit = rateLimit({ max: 60, windowMs: 60_000 });
 // Yapay zekâ rehberi: kullanıcı başına 10 dakikada 5 üretim (Hafta 10, Y6)
 const guideLimit = rateLimit({ max: 5, windowMs: 10 * 60_000, message: 'Kısa sürede çok fazla rehber ürettiniz; 10 dakika içinde tekrar deneyin.' });
 
+// Dışa aktarma dosya üretir: kullanıcı/IP başına dakikada 20 (Hafta 12)
+const exportLimit = rateLimit({ max: 20, windowMs: 60_000, message: 'Kısa sürede çok fazla dosya indirdiniz; bir dakika sonra tekrar deneyin.' });
+
 const router = Router();
 
 router.get('/shared/:code', h(c.getShared));          // herkese açık, yalnızca paylaşım açıksa
 router.get('/shared/:code/days/:day/path', pathLimit, h(c.sharedDayPath)); // herkese açık, başlangıç noktası hariç
+router.get('/shared/:code/summary', h(c.sharedSummary));                    // herkese açık özet (maliyet/bütçe yok)
+router.get('/shared/:code/export', exportLimit, h(c.exportShared));         // herkese açık dışa aktarma
 router.post('/plan', requireAuth, h(c.plan));         // önizleme: profil + kısıtlar → gün gün plan (kaydetmez)
 router.post('/generate', requireAuth, h(c.generate)); // üret + kaydet (plan sunucuda yeniden üretilir)
 router.post('/', requireAuth, h(c.create));           // elle rota; giriş yapan adına
@@ -26,5 +31,8 @@ router.post('/:id/share', requireAuth, h(c.share));   // sahibi: paylaşımı a�
 router.get('/:id/budget', requireAuth, h(c.budget));
 router.put('/:id/budget', requireAuth, h(c.setBudget));
 router.post('/:id/budget/apply', requireAuth, h(c.applyBudget));
+// Gezi özeti (Hafta 12): metrikler, dağılımlar, harita verisi; dışa aktarma csv | ics | json
+router.get('/:id/summary', requireAuth, h(c.summary));
+router.get('/:id/export', requireAuth, exportLimit, h(c.exportTrip));
 
 export default router;

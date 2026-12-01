@@ -47,6 +47,30 @@ async function request(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+// Dosya indirme (Hafta 12): yetkili istek → Blob → geçici bağlantı. Dosya adı sunucunun
+// Content-Disposition başlığından okunur (CORS'ta exposedHeaders ile izin verildi).
+async function download(path, fallbackName) {
+  const headers = {};
+  const token = tokenStore.get();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res;
+  try { res = await fetch(`${API_URL}${path}`, { headers }); }
+  catch { throw new Error(`Sunucuya ulaşılamadı (${API_URL}).`); }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `İndirme başarısız (${res.status})`);
+  }
+  const disp = res.headers.get('Content-Disposition') || '';
+  const m = disp.match(/filename\*=UTF-8''([^;]+)/) || disp.match(/filename="([^"]+)"/);
+  const name = m ? decodeURIComponent(m[1]) : fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return name;
+}
+
 export const api = {
   health: () => request('/api/health'),
   interests: () => request('/api/interests'),
@@ -88,6 +112,12 @@ export const api = {
   tripBudget: (id, keep = []) => request(`/api/trips/${id}/budget${keep.length ? `?keep=${keep.join(',')}` : ''}`),
   setTripBudget: (id, data) => request(`/api/trips/${id}/budget`, { method: 'PUT', body: data }),
   applyTripBudget: (id, steps, keep = []) => request(`/api/trips/${id}/budget/apply`, { method: 'POST', body: { steps, keep } }),
+  // gezi özeti (Hafta 12): metrikler + harita verisi; dışa aktarma csv | ics | json
+  tripSummary: (id) => request(`/api/trips/${id}/summary`),
+  sharedSummary: (code) => request(`/api/trips/shared/${encodeURIComponent(code)}/summary`),
+  exportTrip: (id, format, reminder = 30) => download(`/api/trips/${id}/export?format=${format}&reminder=${reminder}`, `gezi.${format}`),
+  exportShared: (code, format, reminder = 30) =>
+    download(`/api/trips/shared/${encodeURIComponent(code)}/export?format=${format}&reminder=${reminder}`, `gezi.${format}`),
   sharedDayPath: (code, day) => request(`/api/trips/shared/${encodeURIComponent(code)}/days/${day}/path`),
 
   // yönetici

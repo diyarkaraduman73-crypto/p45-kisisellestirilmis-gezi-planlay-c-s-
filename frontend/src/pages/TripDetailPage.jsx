@@ -56,7 +56,10 @@ export default function TripDetailPage({ id }) {
         )}
         header={
           <>
-            <a href="#/rotalarim" className="link-btn back">← Rotalarım</a>
+            <div className="row spread">
+              <a href="#/rotalarim" className="link-btn back">← Rotalarım</a>
+              <a href={`#/rota/${trip.id}/ozet`} className="ghost as-link">📋 Gezi özeti</a>
+            </div>
             <h1>{trip.title}</h1>
             <p className="muted">
               {trip.city} · {trip.day_count} gün{trip.start_date ? ` · ${String(trip.start_date).slice(0, 10)}` : ''}

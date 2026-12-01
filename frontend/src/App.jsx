@@ -11,16 +11,23 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import PlannerPage from './pages/PlannerPage.jsx';
 import TripDetailPage from './pages/TripDetailPage.jsx';
 import SharedTripPage from './pages/SharedTripPage.jsx';
+import TripSummaryPage from './pages/TripSummaryPage.jsx';
 
 // Sayfa → erişim kuralı tablosu
 function Router() {
   const { path } = useRoute();
-  // Parametreli sayfalar: #/rota/12, #/paylasim/AbC123
-  const [, section, param] = path.split('/');
+  // Parametreli sayfalar: #/rota/12, #/rota/12/ozet, #/paylasim/AbC123, #/paylasim/AbC123/ozet
+  const [, section, param, sub] = path.split('/');
   if (section === 'rota' && param) {
-    return <ProtectedRoute roles={['gezgin', 'yonetici']}><TripDetailPage id={param} /></ProtectedRoute>;
+    return (
+      <ProtectedRoute roles={['gezgin', 'yonetici']}>
+        {sub === 'ozet' ? <TripSummaryPage id={param} /> : <TripDetailPage id={param} />}
+      </ProtectedRoute>
+    );
   }
-  if (section === 'paylasim' && param) return <SharedTripPage code={param} />; // herkese açık
+  if (section === 'paylasim' && param) { // herkese açık
+    return sub === 'ozet' ? <TripSummaryPage code={param} /> : <SharedTripPage code={param} />;
+  }
   switch (path) {
     case '/giris':
       return <LoginPage />;
