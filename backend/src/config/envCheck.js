@@ -49,7 +49,8 @@ export function checkEnv(env = process.env) {
     errors.push('DATABASE_URL "postgres://" veya "postgresql://" ile başlamalı');
   }
   if (isSet(env.CORS_ORIGIN)) {
-    const origins = env.CORS_ORIGIN.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+    const origins = env.CORS_ORIGIN.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean)
+      .map((s) => (s === '*' || /^https?:\/\//.test(s) || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(s) ? s : `https://${s}`)); // yalnız alan adı → https
     if (origins.includes('*')) {
       if (prod) warnings.push('CORS_ORIGIN "*": her site API\'yi çağırabilir; yayında Vercel adresinizi yazın');
     } else {

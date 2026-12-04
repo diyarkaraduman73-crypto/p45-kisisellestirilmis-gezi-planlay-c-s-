@@ -52,7 +52,8 @@ Sunucu başlarken aynı kontrol otomatik çalışır: geliştirmede uyarı verir
 
 1. **Neon:** neon.tech → New Project → bölge Frankfurt → *Connection string* kopyala.
    Yerelde `backend/.env` → `DATABASE_URL=...`, sonra `cd backend && npm install && npm run db:setup` (migration'lar 001–008 + sentetik veri).
-2. **Render:** New → **Blueprint** → bu depo. Kökteki [`render.yaml`](../render.yaml) servisi tanımlar (Node 22, `backend` klasörü, sağlık kontrolü `/api/health`, `JWT_SECRET` otomatik üretilir). Panelde `DATABASE_URL`, `CORS_ORIGIN` (henüz bilinmiyorsa sonra), isteğe bağlı `ORS_API_KEY` ve `GROQ_API_KEY` girilir.
+2. **Render (API + site birlikte):** New → **Blueprint** → bu depo. `render.yaml` iki servis kurar: `gezi-planlayici-api` (Node) ve `gezi-planlayici` (statik site). API her açılışta `npm run start:render` ile önce yeni migration'ları, tablo boşsa örnek veriyi yükler; bu yüzden Neon'a elle komut çalıştırmak gerekmez. Formda: `DATABASE_URL` = Neon adresi, `CORS_ORIGIN` = sitenin adresi, `VITE_API_URL` = API'nin adresi. (Vercel'i tercih edersen 3. adım.)
+   Ayrıntı: Kökteki [`render.yaml`](../render.yaml) servisi tanımlar (Node 22, `backend` klasörü, sağlık kontrolü `/api/health`, `JWT_SECRET` otomatik üretilir). Panelde `DATABASE_URL`, `CORS_ORIGIN` (henüz bilinmiyorsa sonra), isteğe bağlı `ORS_API_KEY` ve `GROQ_API_KEY` girilir.
    Blueprint kullanmadan: New → Web Service → *Root Directory* `backend`, *Build* `npm install`, *Start* `npm start`, *Health Check Path* `/api/health`, plan Free.
 3. **Vercel:** New Project → bu depo → *Root Directory* `frontend` (Vite otomatik) → `VITE_API_URL` = Render adresi → Deploy.
 4. Vercel adresini Render'da `CORS_ORIGIN`'e yaz → Render yeniden başlar.

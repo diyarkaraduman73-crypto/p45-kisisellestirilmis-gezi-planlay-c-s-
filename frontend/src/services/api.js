@@ -1,5 +1,7 @@
 // Servis katmanı: backend API ile tüm iletişim buradan geçer.
-const API_URL = (import.meta.env?.VITE_API_URL || 'http://localhost:4000').replace(/\/$/, '');
+const RAW_API_URL = (import.meta.env?.VITE_API_URL || 'http://localhost:4000').replace(/\/$/, '');
+// Render Blueprint yalnızca alan adını verebilir (ör. gezi-api.onrender.com): https:// eklenir
+const API_URL = /^https?:\/\//.test(RAW_API_URL) ? RAW_API_URL : `https://${RAW_API_URL}`;
 const TOKEN_KEY = 'gezi.token';
 
 // Token sessionStorage'da: sekme kapanınca silinir (localStorage'a göre daha kısa ömürlü).

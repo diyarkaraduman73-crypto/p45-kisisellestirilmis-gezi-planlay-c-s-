@@ -28,7 +28,7 @@ test('ortam: yayında JWT_SECRET/CORS_ORIGIN yoksa hata; geliştirmede yalnızca
 
 test('ortam: biçim hataları yakalanır', () => {
   const r = checkEnv({
-    DATABASE_URL: 'mysql://x', JWT_SECRET: 'kisa', CORS_ORIGIN: 'gezi.vercel.app,https://a.app/yol',
+    DATABASE_URL: 'mysql://x', JWT_SECRET: 'kisa', CORS_ORIGIN: 'adres yok,https://a.app/yol',
     PORT: 'abc', SESSION_TTL_MINUTES: '0', AI_TIMEOUT_MS: '999999', ORS_API_URL: 'http://duz-http.example', VITE_GROQ_API_KEY: 'x',
   });
   const text = r.errors.join(' | ');
@@ -44,6 +44,10 @@ test('ortam: özet değerleri değil yalnızca "ayarlı mı" bilgisini taşır',
   assert.ok(!json.includes(GOOD_PROD.JWT_SECRET) && !json.includes('neon.tech'));
   assert.equal(r.summary.length, ENV_VARS.length);
   assert.ok(r.summary.find((v) => v.name === 'DATABASE_URL').set);
+});
+
+test('ortam: CORS_ORIGIN yalnız alan adıysa https:// ile kabul edilir (Render)', () => {
+  assert.deepEqual(checkEnv({ ...GOOD_PROD, CORS_ORIGIN: 'gezi-planlayici.onrender.com' }).errors, []);
 });
 
 test('ortam: yayında CORS "*" uyarılır', () => {

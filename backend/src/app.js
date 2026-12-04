@@ -12,7 +12,9 @@ app.set('trust proxy', 1); // Render bir proxy arkasında çalışır
 const origins = (process.env.CORS_ORIGIN || '*')
   .split(',')
   .map((s) => s.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+  .filter(Boolean)
+  // Render Blueprint'teki fromService yalnızca alan adını verir (ör. gezi.onrender.com): https:// eklenir
+  .map((s) => (s === '*' || /^https?:\/\//.test(s) ? s : `https://${s}`));
 
 // exposedHeaders: tarayıcıdaki kod indirilen dosyanın adını (H12) ve 429 bekleme süresini okuyabilsin
 app.use(cors({ origin: origins.includes('*') ? true : origins, exposedHeaders: ['Content-Disposition', 'Retry-After'] }));

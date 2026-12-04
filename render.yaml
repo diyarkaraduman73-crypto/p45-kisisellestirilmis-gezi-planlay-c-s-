@@ -1,13 +1,16 @@
-# Render Blueprint (Hafta 14): backend servisinin yapılandırması kod olarak.
-# Render → New → Blueprint → bu depo. Gizli değerler (sync: false) panelden girilir, depoya YAZILMAZ.
+# Render Blueprint: API + site, kod olarak. Render → New → Blueprint → bu depo.
+# Gizli değerler (sync: false) panelden girilir, depoya YAZILMAZ.
 services:
+  # ---------- Backend API ----------
   - type: web
     name: gezi-planlayici-api
     runtime: node
     plan: free
     rootDir: backend
     buildCommand: npm install
-    startCommand: npm start
+    # Her açılışta: migration'lar (yalnız yenileri) + örnek veri (tablo boşsa) + sunucu.
+    # İkisi de tekrar çalışınca bir şey bozmaz; böylece Neon'a elle komut çalıştırmak gerekmez.
+    startCommand: npm run start:render
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
@@ -15,11 +18,11 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
-      - key: DATABASE_URL        # Neon bağlantı adresi
+      - key: DATABASE_URL        # Neon bağlantı adresi (panelden)
         sync: false
-      - key: JWT_SECRET          # Render rastgele 32+ karakter üretir
+      - key: JWT_SECRET          # Render rastgele üretir
         generateValue: true
-      - key: CORS_ORIGIN         # https://<proje>.vercel.app
+      - key: CORS_ORIGIN         # sitenin adresi (statik site kurulunca panelden), ör. https://gezi-planlayici.onrender.com
         sync: false
       - key: ORS_API_KEY         # isteğe bağlı: harita
         sync: false
@@ -27,3 +30,17 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-20b
+
+  # ---------- Frontend (statik site) ----------
+  - type: web
+    name: gezi-planlayici
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL        # API'nin adresi (panelden), ör. https://gezi-planlayici-api.onrender.com
+        sync: false
